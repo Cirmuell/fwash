@@ -1,9 +1,10 @@
 import { laundryOrders } from "@/data/mockData";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Clock, CheckCircle2, Loader2, Package } from "lucide-react";
+import { MoreHorizontal, Clock, CheckCircle2, Loader2, Package, ArrowRight } from "lucide-react";
 import { LaundryStatus, LaundryPriority } from "@/types/laundry";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 
 const statusConfig: Record<LaundryStatus, { label: string; icon: React.ElementType; className: string }> = {
   pending: { label: 'Pending', icon: Clock, className: 'bg-warning/10 text-warning border-warning/20' },
@@ -19,6 +20,7 @@ const priorityConfig: Record<LaundryPriority, { label: string; className: string
 };
 
 export function RecentOrders() {
+  const navigate = useNavigate();
   const recentOrders = laundryOrders.slice(0, 5);
 
   const formatTime = (date: Date) => {
@@ -55,8 +57,14 @@ export function RecentOrders() {
             <h3 className="font-semibold text-foreground">Recent Orders</h3>
             <p className="text-sm text-muted-foreground mt-0.5">Latest laundry orders</p>
           </div>
-          <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="text-primary hover:text-primary/80 gap-1"
+            onClick={() => navigate('/orders')}
+          >
             View All
+            <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -69,8 +77,9 @@ export function RecentOrders() {
           return (
             <div 
               key={order.id} 
-              className="p-4 hover:bg-muted/30 transition-colors duration-200"
+              className="p-4 hover:bg-muted/30 transition-colors duration-200 cursor-pointer"
               style={{ animationDelay: `${index * 50}ms` }}
+              onClick={() => navigate('/orders')}
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
