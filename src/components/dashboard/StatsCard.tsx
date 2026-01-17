@@ -1,5 +1,6 @@
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 
 interface StatsCardProps {
   title: string;
@@ -11,6 +12,7 @@ interface StatsCardProps {
     isPositive: boolean;
   };
   variant?: 'default' | 'primary' | 'success' | 'warning';
+  link?: string;
 }
 
 const variantStyles = {
@@ -32,11 +34,24 @@ const variantStyles = {
   },
 };
 
-export function StatsCard({ title, value, subtitle, icon: Icon, trend, variant = 'default' }: StatsCardProps) {
+export function StatsCard({ title, value, subtitle, icon: Icon, trend, variant = 'default', link }: StatsCardProps) {
   const styles = variantStyles[variant];
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (link) {
+      navigate(link);
+    }
+  };
 
   return (
-    <div className="bg-card rounded-xl p-5 shadow-card animate-fade-in border border-border/50 hover:shadow-soft transition-shadow duration-300">
+    <div 
+      className={cn(
+        "bg-card rounded-xl p-5 shadow-card animate-fade-in border border-border/50 hover:shadow-soft transition-all duration-300",
+        link && "cursor-pointer hover:border-primary/30 hover:scale-[1.02]"
+      )}
+      onClick={handleClick}
+    >
       <div className="flex items-start justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
