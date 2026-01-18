@@ -11,6 +11,7 @@ import Customers from "./pages/Customers";
 import Services from "./pages/Services";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import TrackOrder from "./pages/TrackOrder";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/services" element={<DashboardLayout><Services /></DashboardLayout>} />
           <Route path="/reports" element={<DashboardLayout><Reports /></DashboardLayout>} />
           <Route path="/settings" element={<DashboardLayout><Settings /></DashboardLayout>} />
+          <Route path="/track" element={<TrackOrder />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
