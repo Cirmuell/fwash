@@ -51,7 +51,7 @@ export default function Dashboard() {
         />
         <StatsCard
           title="Today's Sales"
-          value={`₱${dashboardStats.todaySales.toLocaleString()}`}
+          value={`₦${dashboardStats.todaySales.toLocaleString()}`}
           subtitle="From 23 orders"
           icon={Wallet}
           variant="primary"
