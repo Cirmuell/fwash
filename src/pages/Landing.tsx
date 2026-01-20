@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Sparkles, ArrowRight } from 'lucide-react';
-import heroBg from '@/assets/hero-bg.jpg';
+import { Search, ArrowRight } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import heroVideo from '@/assets/hero-video.mp4';
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -20,30 +21,35 @@ export default function Landing() {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${heroBg})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-background/95 via-background/80 to-primary/20" />
+      {/* Video Background */}
+      <div className="absolute inset-0 z-0">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src={heroVideo} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-primary/30 dark:from-background/95 dark:via-background/80 dark:to-primary/20" />
       </div>
 
       {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-[1]">
         <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
         <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-accent/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl" />
       </div>
 
+      {/* Theme Toggle - Top Right */}
+      <div className="absolute top-6 right-6 z-20">
+        <ThemeToggle />
+      </div>
+
       {/* Hero Content */}
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-card/80 backdrop-blur-md border shadow-lg animate-fade-in">
-            <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium text-foreground">Professional Laundry Services</span>
-          </div>
-          
           {/* Main Heading */}
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight animate-slide-up">
             <span className="text-foreground">Fresh Clothes,</span>
@@ -103,6 +109,17 @@ export default function Landing() {
               <div className="text-3xl sm:text-4xl font-bold text-foreground">24hr</div>
               <div className="text-sm text-muted-foreground">Express Service</div>
             </div>
+          </div>
+
+          {/* Staff Login Link */}
+          <div className="pt-8 animate-fade-in" style={{ animationDelay: '0.8s' }}>
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/auth')}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              Staff Login →
+            </Button>
           </div>
         </div>
 
