@@ -18,11 +18,11 @@ const mainMenuItems = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "Orders", url: "/orders", icon: ShoppingBag },
   { title: "Customers", url: "/customers", icon: Users },
-  { title: "Services", url: "/services", icon: Tag },
-  { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 
 const adminMenuItems = [
+  { title: "Services", url: "/services", icon: Tag },
+  { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Staff Management", url: "/staff", icon: Shield },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
