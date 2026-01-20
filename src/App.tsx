@@ -15,6 +15,7 @@ import Services from "./pages/Services";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import TrackOrder from "./pages/TrackOrder";
+import Staff from "./pages/Staff";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -58,6 +59,11 @@ const App = () => (
             <Route path="/settings" element={
               <ProtectedRoute requireAdmin>
                 <DashboardLayout><Settings /></DashboardLayout>
+              </ProtectedRoute>
+            } />
+            <Route path="/staff" element={
+              <ProtectedRoute requireAdmin>
+                <DashboardLayout><Staff /></DashboardLayout>
               </ProtectedRoute>
             } />
             <Route path="*" element={<NotFound />} />
