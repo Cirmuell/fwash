@@ -26,7 +26,7 @@ export default function Auth() {
 
   useEffect(() => {
     if (user && !isLoading) {
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     }
   }, [user, isLoading, navigate]);
 
@@ -70,14 +70,15 @@ export default function Auth() {
         description: error.message,
         variant: 'destructive',
       });
+      setIsSubmitting(false);
     } else {
       toast({
         title: 'Welcome back!',
         description: 'You have successfully signed in.',
       });
-      navigate('/dashboard');
+      // Navigate immediately - don't wait for auth state
+      navigate('/dashboard', { replace: true });
     }
-    setIsSubmitting(false);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
