@@ -1,19 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, forwardRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, ArrowRight, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, Sparkles, Calculator } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { PricingCalculator } from '@/components/landing/PricingCalculator';
 import heroVideo from '@/assets/hero-video.mp4';
 import { cn } from '@/lib/utils';
 
 const words = ['Fresh', 'Clean', 'Crisp', 'Pure'];
 
-export default function Landing() {
+const Landing = forwardRef<HTMLDivElement>((_, ref) => {
   const navigate = useNavigate();
   const [orderNumber, setOrderNumber] = useState('');
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [showCalculator, setShowCalculator] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -178,8 +180,16 @@ export default function Landing() {
             ))}
           </div>
 
-          {/* Staff Login Link */}
-          <div className="pt-6 animate-fade-in" style={{ animationDelay: '1s' }}>
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-6 animate-fade-in" style={{ animationDelay: '1s' }}>
+            <Button 
+              variant="outline"
+              onClick={() => setShowCalculator(true)}
+              className="gap-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-300"
+            >
+              <Calculator className="h-4 w-4" />
+              <span>Price Estimate</span>
+            </Button>
             <Button 
               variant="ghost" 
               onClick={() => navigate('/auth')}
@@ -195,6 +205,28 @@ export default function Landing() {
         <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-background via-background/50 to-transparent" />
       </div>
 
+      {/* Pricing Calculator Modal */}
+      {showCalculator && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCalculator(false);
+          }}
+        >
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-auto animate-in zoom-in-95 duration-200">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute -top-2 -right-2 z-10 h-8 w-8 rounded-full bg-card shadow-lg"
+              onClick={() => setShowCalculator(false)}
+            >
+              ×
+            </Button>
+            <PricingCalculator />
+          </div>
+        </div>
+      )}
+
       {/* Add keyframes for float animation */}
       <style>{`
         @keyframes float {
@@ -206,4 +238,8 @@ export default function Landing() {
       `}</style>
     </div>
   );
-}
+});
+
+Landing.displayName = 'Landing';
+
+export default Landing;
