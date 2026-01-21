@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 
-type OrderStatus = 'pending' | 'processing' | 'ready' | 'claimed';
+type OrderStatus = 'pending' | 'washing' | 'drying' | 'folding' | 'ready' | 'delivered';
 
 interface OrderData {
   id: string;
@@ -41,12 +41,14 @@ interface OrderData {
 
 const statusSteps: { status: OrderStatus; label: string; icon: React.ElementType }[] = [
   { status: 'pending', label: 'Order Received', icon: Package },
-  { status: 'processing', label: 'Processing', icon: WashingMachine },
+  { status: 'washing', label: 'Washing', icon: WashingMachine },
+  { status: 'drying', label: 'Drying', icon: Clock },
+  { status: 'folding', label: 'Folding', icon: Package },
   { status: 'ready', label: 'Ready for Pickup', icon: CheckCircle2 },
-  { status: 'claimed', label: 'Claimed', icon: Truck },
+  { status: 'delivered', label: 'Delivered', icon: Truck },
 ];
 
-const statusOrder: OrderStatus[] = ['pending', 'processing', 'ready', 'claimed'];
+const statusOrder: OrderStatus[] = ['pending', 'washing', 'drying', 'folding', 'ready', 'delivered'];
 
 export default function TrackOrder() {
   const [searchParams] = useSearchParams();
@@ -85,9 +87,12 @@ export default function TrackOrder() {
         customer:customers(name, phone)
       `)
       .ilike('order_number', `%${cleanId}%`)
-      .single();
+      .maybeSingle();
 
-    if (data && !fetchError) {
+    if (fetchError) {
+      setOrder(null);
+      setError("An error occurred while searching. Please try again.");
+    } else if (data) {
       setOrder(data as OrderData);
       setError("");
     } else {
@@ -289,7 +294,7 @@ export default function TrackOrder() {
                               isCurrent && "ring-4 ring-primary/20 scale-110"
                             )}
                           >
-                            <StepIcon className={cn("h-5 w-5", step.status === 'processing' && isCurrent && "animate-spin")} />
+                            <StepIcon className={cn("h-5 w-5", step.status === 'washing' && isCurrent && "animate-spin")} />
                           </div>
                           <div className="flex-1 pt-2">
                             <p className={cn(
@@ -303,14 +308,29 @@ export default function TrackOrder() {
                                 🎉 Your laundry is ready! Please pick it up during business hours.
                               </p>
                             )}
-                            {isCurrent && step.status === 'processing' && (
+                            {isCurrent && step.status === 'washing' && (
                               <p className="text-sm text-info mt-1">
-                                We're working on your laundry. Almost done!
+                                Your clothes are being washed right now!
+                              </p>
+                            )}
+                            {isCurrent && step.status === 'drying' && (
+                              <p className="text-sm text-info mt-1">
+                                Your clothes are in the dryer. Almost done!
+                              </p>
+                            )}
+                            {isCurrent && step.status === 'folding' && (
+                              <p className="text-sm text-info mt-1">
+                                We're folding your clothes with care.
                               </p>
                             )}
                             {isCurrent && step.status === 'pending' && (
                               <p className="text-sm text-warning mt-1">
                                 Your order has been received and is in queue.
+                              </p>
+                            )}
+                            {isCurrent && step.status === 'delivered' && (
+                              <p className="text-sm text-muted-foreground mt-1">
+                                Order completed. Thank you for choosing us!
                               </p>
                             )}
                           </div>
