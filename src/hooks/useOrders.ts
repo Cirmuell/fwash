@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,7 +35,7 @@ export function useOrders() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setIsLoading(true);
     const { data, error } = await supabase
       .from('orders')
@@ -60,7 +60,7 @@ export function useOrders() {
       setOrders(mappedOrders);
     }
     setIsLoading(false);
-  };
+  }, [toast]);
 
   const createOrder = async (orderData: {
     customer_id?: string;
@@ -145,7 +145,28 @@ export function useOrders() {
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+
+    // Set up real-time subscription for order updates
+    const channel = supabase
+      .channel('orders-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'orders',
+        },
+        () => {
+          // Refetch orders when any change happens
+          fetchOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [fetchOrders]);
 
   return {
     orders,
