@@ -93,11 +93,11 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center pt-20 pb-10 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
           {/* Animated Word Heading */}
-          <div className="space-y-2">
-            <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold leading-tight overflow-hidden">
+          <div className="space-y-1">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight overflow-hidden">
               <span className="inline-block">
                 <span 
                   className={cn(
@@ -110,7 +110,7 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
               </span>
               <span className="text-foreground"> Clothes,</span>
             </h1>
-            <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold leading-tight animate-fade-in">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight animate-fade-in">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-foreground to-muted-foreground">
                 Zero Hassle
               </span>
@@ -118,7 +118,7 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
           </div>
           
           {/* Animated Subtext */}
-          <p className="text-lg sm:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed animate-fade-in" style={{ animationDelay: '0.3s' }}>
+          <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed animate-fade-in" style={{ animationDelay: '0.3s' }}>
             <span className="inline-block hover:text-foreground transition-colors duration-300">Experience</span>{' '}
             <span className="inline-block hover:text-primary transition-colors duration-300 font-medium">premium laundry care</span>{' '}
             <span className="inline-block hover:text-foreground transition-colors duration-300">with real-time tracking.</span>
@@ -156,8 +156,20 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
             </p>
           </form>
 
+          {/* Price Estimate Button - Below Track Order */}
+          <div className="animate-fade-in" style={{ animationDelay: '0.6s' }}>
+            <Button 
+              variant="outline"
+              onClick={() => setShowCalculator(true)}
+              className="gap-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-300"
+            >
+              <Calculator className="h-4 w-4" />
+              <span>Get Price Estimate</span>
+            </Button>
+          </div>
+
           {/* Animated Stats */}
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12 pt-8 animate-fade-in" style={{ animationDelay: '0.7s' }}>
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12 pt-6 animate-fade-in" style={{ animationDelay: '0.7s' }}>
             {[
               { value: '5,000+', label: 'Orders Completed', delay: 0 },
               { value: '4.9★', label: 'Customer Rating', delay: 0.1 },
@@ -168,7 +180,7 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
                 className="text-center group cursor-default"
               >
                 <div 
-                  className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground transition-all duration-300 group-hover:text-primary group-hover:scale-110"
+                  className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground transition-all duration-300 group-hover:text-primary group-hover:scale-110"
                   style={{ animationDelay: `${0.8 + stat.delay}s` }}
                 >
                   {stat.value}
@@ -178,26 +190,6 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
                 </div>
               </div>
             ))}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-6 animate-fade-in" style={{ animationDelay: '1s' }}>
-            <Button 
-              variant="outline"
-              onClick={() => setShowCalculator(true)}
-              className="gap-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-300"
-            >
-              <Calculator className="h-4 w-4" />
-              <span>Price Estimate</span>
-            </Button>
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate('/auth')}
-              className="text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-all duration-300 group"
-            >
-              <span>Staff Portal</span>
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Button>
           </div>
         </div>
 
