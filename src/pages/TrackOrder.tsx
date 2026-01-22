@@ -69,9 +69,12 @@ export default function TrackOrder() {
     setIsSearching(true);
     setError("");
     
-    const cleanId = orderNum.replace('#', '').trim().toUpperCase();
+    // Clean and normalize the input - handle various formats like #0001, 0001, ORD-0001
+    let cleanId = orderNum.replace('#', '').trim().toUpperCase();
     
-    const { data, error: fetchError } = await supabase
+    // If user enters just numbers or partial format, try to find matching order
+    // First, try exact match
+    let { data, error: fetchError } = await supabase
       .from('orders')
       .select(`
         id,
@@ -88,6 +91,56 @@ export default function TrackOrder() {
       `)
       .eq('order_number', cleanId)
       .maybeSingle();
+
+    // If no exact match, try with ORD- prefix
+    if (!data && !fetchError && !cleanId.startsWith('ORD-')) {
+      const prefixedId = `ORD-${cleanId}`;
+      const result = await supabase
+        .from('orders')
+        .select(`
+          id,
+          order_number,
+          status,
+          total_amount,
+          total_items,
+          pickup_date,
+          delivery_date,
+          created_at,
+          priority,
+          service:services(name),
+          customer:customers(name, phone)
+        `)
+        .eq('order_number', prefixedId)
+        .maybeSingle();
+      
+      data = result.data;
+      fetchError = result.error;
+    }
+    
+    // If still no match, try partial matching (contains the search term)
+    if (!data && !fetchError) {
+      const result = await supabase
+        .from('orders')
+        .select(`
+          id,
+          order_number,
+          status,
+          total_amount,
+          total_items,
+          pickup_date,
+          delivery_date,
+          created_at,
+          priority,
+          service:services(name),
+          customer:customers(name, phone)
+        `)
+        .ilike('order_number', `%${cleanId}%`)
+        .limit(1)
+        .maybeSingle();
+      
+      data = result.data;
+      fetchError = result.error;
+    }
 
     if (fetchError) {
       setOrder(null);
@@ -141,45 +194,45 @@ export default function TrackOrder() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 sm:py-12 max-w-3xl">
+      <main className="container mx-auto px-3 sm:px-4 py-6 sm:py-12 max-w-3xl">
         {/* Hero Section */}
-        <div className="text-center mb-8 sm:mb-12 animate-fade-in">
-          <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-primary/10 mb-6">
-            <Package className="h-10 w-10 text-primary" />
+        <div className="text-center mb-6 sm:mb-12 animate-fade-in">
+          <div className="inline-flex items-center justify-center h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-primary/10 mb-4 sm:mb-6">
+            <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary" />
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-2 sm:mb-4">
             Track Your Order
           </h1>
-          <p className="text-muted-foreground text-lg max-w-md mx-auto">
+          <p className="text-muted-foreground text-sm sm:text-lg max-w-md mx-auto px-2">
             Enter your order number to see real-time status updates
           </p>
         </div>
 
         {/* Search Box */}
-        <Card className="shadow-2xl border-border/50 mb-8 sm:mb-12 overflow-hidden animate-slide-up">
-          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row gap-3">
+        <Card className="shadow-2xl border-border/50 mb-6 sm:mb-12 overflow-hidden animate-slide-up">
+          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:p-8">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                 <Input
-                  placeholder="Enter order ID (e.g., ORD-001)"
+                  placeholder="e.g., ORD-TEST001 or 001"
                   value={trackingId}
                   onChange={(e) => setTrackingId(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="pl-12 h-14 text-lg bg-card border-border/50 rounded-xl"
+                  className="pl-10 sm:pl-12 h-12 sm:h-14 text-base sm:text-lg bg-card border-border/50 rounded-xl"
                 />
               </div>
               <Button 
                 onClick={handleSearch} 
-                className="h-14 px-8 text-lg rounded-xl shadow-lg"
+                className="h-12 sm:h-14 px-4 sm:px-8 text-base sm:text-lg rounded-xl shadow-lg"
                 disabled={isSearching}
               >
                 {isSearching ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
                 ) : (
                   <>
-                    <Search className="h-5 w-5 mr-2" />
-                    Track
+                    <Search className="h-4 w-4 sm:h-5 sm:w-5 sm:mr-2" />
+                    <span className="hidden sm:inline">Track</span>
                   </>
                 )}
               </Button>

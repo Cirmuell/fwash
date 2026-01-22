@@ -130,59 +130,59 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
             className="max-w-xl mx-auto animate-fade-in group" 
             style={{ animationDelay: '0.5s' }}
           >
-            <div className="relative flex items-center gap-2 p-2 sm:p-3 bg-card/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-border/50 transition-all duration-300 hover:shadow-primary/20 hover:border-primary/30 focus-within:shadow-primary/30 focus-within:border-primary/50">
+            <div className="relative flex items-center gap-1 sm:gap-2 p-1.5 sm:p-3 bg-card/80 backdrop-blur-xl rounded-xl sm:rounded-3xl shadow-2xl border border-border/50 transition-all duration-300 hover:shadow-primary/20 hover:border-primary/30 focus-within:shadow-primary/30 focus-within:border-primary/50">
               <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                 <Input
                   type="text"
-                  placeholder="Enter your order number..."
+                  placeholder="e.g., ORD-TEST001"
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
-                  className="pl-12 h-12 sm:h-14 text-base sm:text-lg border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60"
+                  className="pl-10 sm:pl-12 h-11 sm:h-14 text-sm sm:text-lg border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60"
                 />
               </div>
               <Button 
                 type="submit" 
                 size="lg" 
-                className="h-10 sm:h-12 px-4 sm:px-8 rounded-xl sm:rounded-2xl gap-2 shadow-lg bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/80 transition-all duration-300 hover:scale-105 hover:shadow-xl"
+                className="h-9 sm:h-12 px-3 sm:px-8 rounded-lg sm:rounded-2xl gap-1 sm:gap-2 shadow-lg bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/80 transition-all duration-300 hover:scale-105 hover:shadow-xl text-sm sm:text-base"
               >
                 <span className="hidden sm:inline">Track Order</span>
                 <span className="sm:hidden">Track</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </div>
           </form>
 
-          {/* Price Estimate Button - Below Track Order */}
           <div className="animate-fade-in" style={{ animationDelay: '0.6s' }}>
             <Button 
               variant="outline"
+              size="sm"
               onClick={() => setShowCalculator(true)}
-              className="gap-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-300"
+              className="gap-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-300 text-sm sm:text-base"
             >
-              <Calculator className="h-4 w-4" />
+              <Calculator className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>Get Price Estimate</span>
             </Button>
           </div>
 
           {/* Animated Stats */}
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12 pt-6 animate-fade-in" style={{ animationDelay: '0.7s' }}>
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-12 pt-4 sm:pt-6 animate-fade-in" style={{ animationDelay: '0.7s' }}>
             {[
-              { value: '5,000+', label: 'Orders Completed', delay: 0 },
-              { value: '4.9★', label: 'Customer Rating', delay: 0.1 },
-              { value: '24hr', label: 'Express Service', delay: 0.2 },
+              { value: '5,000+', label: 'Orders', delay: 0 },
+              { value: '4.9★', label: 'Rating', delay: 0.1 },
+              { value: '24hr', label: 'Express', delay: 0.2 },
             ].map((stat, index) => (
               <div 
                 key={stat.label}
                 className="text-center group cursor-default"
               >
                 <div 
-                  className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground transition-all duration-300 group-hover:text-primary group-hover:scale-110"
+                  className="text-xl sm:text-3xl lg:text-4xl font-bold text-foreground transition-all duration-300 group-hover:text-primary group-hover:scale-110"
                   style={{ animationDelay: `${0.8 + stat.delay}s` }}
                 >
                   {stat.value}
                 </div>
-                <div className="text-xs sm:text-sm text-muted-foreground mt-1 transition-colors group-hover:text-foreground">
+                <div className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1 transition-colors group-hover:text-foreground">
                   {stat.label}
                 </div>
               </div>
