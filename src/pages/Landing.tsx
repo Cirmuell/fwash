@@ -151,9 +151,6 @@ const Landing = forwardRef<HTMLDivElement>((_, ref) => {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground/60 mt-3 animate-fade-in" style={{ animationDelay: '0.7s' }}>
-              Try: ORD-TEST001, ORD-TEST002, or ORD-TEST003
-            </p>
           </form>
 
           {/* Price Estimate Button - Below Track Order */}
