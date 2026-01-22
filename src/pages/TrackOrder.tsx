@@ -86,7 +86,7 @@ export default function TrackOrder() {
         service:services(name),
         customer:customers(name, phone)
       `)
-      .ilike('order_number', `%${cleanId}%`)
+      .eq('order_number', cleanId)
       .maybeSingle();
 
     if (fetchError) {
