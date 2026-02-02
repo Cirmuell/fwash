@@ -1,0 +1,125 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+export interface Notification {
+  id: string;
+  type: string;
+  message: string;
+  status: string | null;
+  created_at: string;
+  order_id: string | null;
+  customer_id: string | null;
+  customer?: {
+    name: string;
+  } | null;
+}
+
+export function useNotifications() {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select(`
+          *,
+          customer:customers(name)
+        `)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (error) throw error;
+
+      setNotifications(data || []);
+      setUnreadCount(data?.filter(n => n.status === 'sent').length || 0);
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const markAsRead = async (id: string) => {
+    const { error } = await supabase
+      .from('notifications')
+      .update({ status: 'read' })
+      .eq('id', id);
+
+    if (!error) {
+      setNotifications(prev => 
+        prev.map(n => n.id === id ? { ...n, status: 'read' } : n)
+      );
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    }
+  };
+
+  const markAllAsRead = async () => {
+    const { error } = await supabase
+      .from('notifications')
+      .update({ status: 'read' })
+      .eq('status', 'sent');
+
+    if (!error) {
+      setNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
+      setUnreadCount(0);
+      toast({
+        title: 'All caught up!',
+        description: 'All notifications marked as read.',
+      });
+    }
+  };
+
+  const createNotification = async (data: {
+    type: string;
+    message: string;
+    order_id?: string;
+    customer_id?: string;
+  }) => {
+    const { error } = await supabase
+      .from('notifications')
+      .insert([{ ...data, status: 'sent' }]);
+
+    if (error) {
+      console.error('Error creating notification:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+
+    // Subscribe to real-time notifications
+    const channel = supabase
+      .channel('notifications-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'notifications' },
+        (payload) => {
+          fetchNotifications();
+          // Show toast for new notification
+          toast({
+            title: 'New Notification',
+            description: (payload.new as Notification).message,
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [fetchNotifications, toast]);
+
+  return {
+    notifications,
+    unreadCount,
+    isLoading,
+    markAsRead,
+    markAllAsRead,
+    createNotification,
+    refetch: fetchNotifications,
+  };
+}

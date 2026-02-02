@@ -1,29 +1,101 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
-import { 
-  Search, 
-  Package, 
-  Clock, 
-  Loader2, 
-  CheckCircle2, 
-  Truck,
-  Phone,
-  MapPin,
-  Calendar,
-  ArrowLeft,
-  Sparkles,
-  WashingMachine
-} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
 
-type OrderStatus = 'pending' | 'washing' | 'drying' | 'folding' | 'ready' | 'delivered';
+// Modern SVG Icons
+const SearchIcon = () => (
+  <svg className="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <circle cx="11" cy="11" r="7"/>
+    <path d="M21 21l-4.35-4.35" strokeLinecap="round"/>
+  </svg>
+);
+
+const PackageIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-7 w-7 sm:h-10 sm:w-10 text-primary", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+    <line x1="12" y1="22.08" x2="12" y2="12"/>
+  </svg>
+);
+
+const ClockIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-5 w-5", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="10"/>
+    <polyline points="12 6 12 12 16 14"/>
+  </svg>
+);
+
+const LoaderIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-4 w-4 sm:h-5 sm:w-5 animate-spin", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 12a9 9 0 11-6.219-8.56"/>
+  </svg>
+);
+
+const CheckIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-5 w-5", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+    <polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+);
+
+const TruckIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-5 w-5", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/>
+    <circle cx="5.5" cy="18.5" r="2.5"/>
+    <circle cx="18.5" cy="18.5" r="2.5"/>
+  </svg>
+);
+
+const PhoneIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+  </svg>
+);
+
+const MapPinIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+    <circle cx="12" cy="10" r="3"/>
+  </svg>
+);
+
+const CalendarIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-5 w-5", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+    <line x1="16" y1="2" x2="16" y2="6"/>
+    <line x1="8" y1="2" x2="8" y2="6"/>
+    <line x1="3" y1="10" x2="21" y2="10"/>
+  </svg>
+);
+
+const ArrowLeftIcon = () => (
+  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M19 12H5m6-6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const SparkleIcon = () => (
+  <svg className="h-5 w-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M12 3v1m0 16v1m-9-9h1m16 0h1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707" strokeLinecap="round"/>
+    <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.3"/>
+  </svg>
+);
+
+const WashingIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-5 w-5", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="2" y="2" width="20" height="20" rx="3"/>
+    <circle cx="12" cy="13" r="5"/>
+    <path d="M12 8v1M8 6h8"/>
+  </svg>
+);
+
+type OrderStatus = 'pending' | 'washing' | 'drying' | 'folding' | 'ready' | 'delivered' | 'processing' | 'claimed';
 
 interface OrderData {
   id: string;
@@ -39,16 +111,14 @@ interface OrderData {
   customer: { name: string; phone: string } | null;
 }
 
-const statusSteps: { status: OrderStatus; label: string; icon: React.ElementType }[] = [
-  { status: 'pending', label: 'Order Received', icon: Package },
-  { status: 'washing', label: 'Washing', icon: WashingMachine },
-  { status: 'drying', label: 'Drying', icon: Clock },
-  { status: 'folding', label: 'Folding', icon: Package },
-  { status: 'ready', label: 'Ready for Pickup', icon: CheckCircle2 },
-  { status: 'delivered', label: 'Delivered', icon: Truck },
+const statusSteps: { status: OrderStatus; label: string; icon: React.FC<{ className?: string }> }[] = [
+  { status: 'pending', label: 'Received', icon: PackageIcon },
+  { status: 'processing', label: 'Processing', icon: WashingIcon },
+  { status: 'ready', label: 'Ready', icon: CheckIcon },
+  { status: 'claimed', label: 'Collected', icon: TruckIcon },
 ];
 
-const statusOrder: OrderStatus[] = ['pending', 'washing', 'drying', 'folding', 'ready', 'delivered'];
+const statusOrder: OrderStatus[] = ['pending', 'processing', 'ready', 'claimed'];
 
 export default function TrackOrder() {
   const [searchParams] = useSearchParams();
@@ -69,44 +139,26 @@ export default function TrackOrder() {
     setIsSearching(true);
     setError("");
     
-    // Clean and normalize the input - handle various formats like #0001, 0001, ORD-0001
     let cleanId = orderNum.replace('#', '').trim().toUpperCase();
     
-    // If user enters just numbers or partial format, try to find matching order
-    // First, try exact match
     let { data, error: fetchError } = await supabase
       .from('orders')
       .select(`
-        id,
-        order_number,
-        status,
-        total_amount,
-        total_items,
-        pickup_date,
-        delivery_date,
-        created_at,
-        priority,
+        id, order_number, status, total_amount, total_items,
+        pickup_date, delivery_date, created_at, priority,
         service:services(name),
         customer:customers(name, phone)
       `)
       .eq('order_number', cleanId)
       .maybeSingle();
 
-    // If no exact match, try with ORD- prefix
     if (!data && !fetchError && !cleanId.startsWith('ORD-')) {
       const prefixedId = `ORD-${cleanId}`;
       const result = await supabase
         .from('orders')
         .select(`
-          id,
-          order_number,
-          status,
-          total_amount,
-          total_items,
-          pickup_date,
-          delivery_date,
-          created_at,
-          priority,
+          id, order_number, status, total_amount, total_items,
+          pickup_date, delivery_date, created_at, priority,
           service:services(name),
           customer:customers(name, phone)
         `)
@@ -117,20 +169,12 @@ export default function TrackOrder() {
       fetchError = result.error;
     }
     
-    // If still no match, try partial matching (contains the search term)
     if (!data && !fetchError) {
       const result = await supabase
         .from('orders')
         .select(`
-          id,
-          order_number,
-          status,
-          total_amount,
-          total_items,
-          pickup_date,
-          delivery_date,
-          created_at,
-          priority,
+          id, order_number, status, total_amount, total_items,
+          pickup_date, delivery_date, created_at, priority,
           service:services(name),
           customer:customers(name, phone)
         `)
@@ -181,39 +225,41 @@ export default function TrackOrder() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       {/* Header */}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-md sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="h-5 w-5" />
-            <span className="hidden sm:inline">Back to Home</span>
+            <ArrowLeftIcon />
+            <span className="hidden sm:inline text-sm">Back</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
+            <SparkleIcon />
             <span className="font-bold text-foreground">FreshWash</span>
           </div>
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="container mx-auto px-3 sm:px-4 py-6 sm:py-12 max-w-3xl">
+      <main className="max-w-xl mx-auto px-4 py-6 sm:py-10">
         {/* Hero Section */}
-        <div className="text-center mb-6 sm:mb-12 animate-fade-in">
-          <div className="inline-flex items-center justify-center h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-primary/10 mb-4 sm:mb-6">
-            <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary" />
+        <div className="text-center mb-6 sm:mb-10 animate-fade-in">
+          <div className="inline-flex items-center justify-center h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-primary/10 mb-4">
+            <PackageIcon className="h-7 w-7 sm:h-8 sm:w-8" />
           </div>
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-2 sm:mb-4">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
             Track Your Order
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-lg max-w-md mx-auto px-2">
+          <p className="text-muted-foreground text-sm sm:text-base max-w-md mx-auto">
             Enter your order number to see real-time status updates
           </p>
         </div>
 
         {/* Search Box */}
-        <Card className="shadow-2xl border-border/50 mb-6 sm:mb-12 overflow-hidden animate-slide-up">
-          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:p-8">
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+        <Card className="shadow-xl border-border/50 mb-6 sm:mb-10 overflow-hidden animate-slide-up">
+          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:p-6">
+            <div className="flex gap-2 sm:gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
+                <div className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <SearchIcon />
+                </div>
                 <Input
                   placeholder="e.g., ORD-TEST001 or 001"
                   value={trackingId}
@@ -224,15 +270,15 @@ export default function TrackOrder() {
               </div>
               <Button 
                 onClick={handleSearch} 
-                className="h-12 sm:h-14 px-4 sm:px-8 text-base sm:text-lg rounded-xl shadow-lg"
+                className="h-11 sm:h-12 px-4 sm:px-6 rounded-xl shadow-lg"
                 disabled={isSearching}
               >
                 {isSearching ? (
-                  <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
+                  <LoaderIcon />
                 ) : (
                   <>
-                    <Search className="h-4 w-4 sm:h-5 sm:w-5 sm:mr-2" />
-                    <span className="hidden sm:inline">Track</span>
+                    <SearchIcon />
+                    <span className="ml-2 hidden sm:inline">Track</span>
                   </>
                 )}
               </Button>
@@ -273,7 +319,7 @@ export default function TrackOrder() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="flex items-start gap-4 p-4 bg-muted/30 rounded-xl">
                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <Package className="h-5 w-5 text-primary" />
+                      <PackageIcon className="h-5 w-5" />
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Service</p>
@@ -283,7 +329,7 @@ export default function TrackOrder() {
                   </div>
                   <div className="flex items-start gap-4 p-4 bg-muted/30 rounded-xl">
                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <Calendar className="h-5 w-5 text-primary" />
+                      <CalendarIcon className="h-5 w-5 text-primary" />
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Order Date</p>
@@ -292,7 +338,7 @@ export default function TrackOrder() {
                   </div>
                   <div className="flex items-start gap-4 p-4 bg-muted/30 rounded-xl">
                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <Clock className="h-5 w-5 text-primary" />
+                      <ClockIcon className="h-5 w-5 text-primary" />
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Items</p>
@@ -405,11 +451,11 @@ export default function TrackOrder() {
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <Button variant="outline" className="flex-1 sm:flex-initial gap-2">
-                      <Phone className="h-4 w-4" />
+                      <PhoneIcon />
                       Call Us
                     </Button>
                     <Button variant="outline" className="flex-1 sm:flex-initial gap-2">
-                      <MapPin className="h-4 w-4" />
+                      <MapPinIcon />
                       Get Directions
                     </Button>
                   </div>
@@ -421,26 +467,26 @@ export default function TrackOrder() {
 
         {/* Empty State */}
         {!order && !error && (
-          <div className="text-center py-16 animate-fade-in">
-            <div className="h-32 w-32 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-8">
-              <Package className="h-16 w-16 text-muted-foreground/50" />
+          <div className="text-center py-12 sm:py-16 animate-fade-in">
+            <div className="h-24 w-24 sm:h-32 sm:w-32 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-6 sm:mb-8">
+              <PackageIcon className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground/50" />
             </div>
-            <h3 className="text-xl font-semibold text-foreground mb-3">Enter your order ID</h3>
-            <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">
-              Your order ID can be found on your receipt or in the SMS we sent you when placing your order.
+            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2 sm:mb-3">Enter your order ID</h3>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-md mx-auto leading-relaxed px-4">
+              Your order ID can be found on your receipt or in the SMS we sent you.
             </p>
           </div>
         )}
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border/50 mt-12 bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-8 text-center">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <Sparkles className="h-5 w-5 text-primary" />
+      <footer className="border-t border-border/50 mt-8 sm:mt-12 bg-card/50 backdrop-blur-sm">
+        <div className="max-w-xl mx-auto px-4 py-6 sm:py-8 text-center">
+          <div className="flex items-center justify-center gap-2 mb-2 sm:mb-3">
+            <SparkleIcon />
             <span className="font-bold text-foreground">FreshWash</span>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             © 2026 FreshWash Laundry. All rights reserved.
           </p>
         </div>
