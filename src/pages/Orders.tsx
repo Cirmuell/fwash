@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useOrders, Order } from "@/hooks/useOrders";
 import { useCustomers } from "@/hooks/useCustomers";
 import { useServices } from "@/hooks/useServices";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { CustomerAutocomplete } from "@/components/orders/CustomerAutocomplete";
 
 // Modern SVG Icons
 const PlusIcon = () => (
@@ -130,6 +132,7 @@ export default function Orders() {
   const { orders, isLoading, createOrder, updateOrder, deleteOrder } = useOrders();
   const { customers } = useCustomers();
   const { services } = useServices();
+  const { createNotification } = useNotifications();
   
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -173,6 +176,8 @@ export default function Orders() {
     setIsSubmitting(true);
     const quantity = parseInt(newOrder.total_items) || 1;
     const amount = calculateAmount(newOrder.service_id, quantity, newOrder.priority);
+    const customer = customers.find(c => c.id === newOrder.customer_id);
+    const service = services.find(s => s.id === newOrder.service_id);
 
     const result = await createOrder({
       customer_id: newOrder.customer_id,
@@ -184,11 +189,19 @@ export default function Orders() {
       status: 'pending',
     });
 
-    setIsSubmitting(false);
     if (result) {
+      // Create notification for the new order
+      await createNotification({
+        type: 'order',
+        message: `New order ${result.order_number} placed by ${customer?.name || 'customer'} for ${service?.name || 'service'} - ₦${amount.toLocaleString()}`,
+        order_id: result.id,
+        customer_id: newOrder.customer_id,
+      });
+      
       setNewOrder({ customer_id: "", service_id: "", total_items: "", priority: "normal", notes: "" });
       setIsNewOrderOpen(false);
     }
+    setIsSubmitting(false);
   };
 
   const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
@@ -293,19 +306,13 @@ export default function Orders() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="customer">Customer *</Label>
-                <Select value={newOrder.customer_id} onValueChange={(v) => setNewOrder({...newOrder, customer_id: v})}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select customer" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {customers.map((customer) => (
-                      <SelectItem key={customer.id} value={customer.id}>
-                        {customer.name} - {customer.phone}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Customer *</Label>
+                <CustomerAutocomplete
+                  customers={customers}
+                  value={newOrder.customer_id}
+                  onSelect={(v) => setNewOrder({...newOrder, customer_id: v})}
+                  placeholder="Search by name or phone..."
+                />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="service">Service *</Label>
