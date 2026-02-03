@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { laundryOrders as initialOrders, laundryTypes, customers } from "@/data/mockData";
+import { useOrders, Order } from "@/hooks/useOrders";
+import { useCustomers } from "@/hooks/useCustomers";
+import { useServices } from "@/hooks/useServices";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,141 +32,204 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
-import { Plus, Search, Filter, Clock, CheckCircle2, Loader2, Package, Trash2, Edit2, MessageSquare, Eye, Send } from "lucide-react";
-import { LaundryStatus, LaundryOrder, LaundryPriority } from "@/types/laundry";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
-const statusConfig: Record<LaundryStatus, { label: string; icon: React.ElementType; className: string }> = {
-  pending: { label: 'Pending', icon: Clock, className: 'bg-warning/10 text-warning border-warning/20' },
-  processing: { label: 'Processing', icon: Loader2, className: 'bg-info/10 text-info border-info/20' },
-  ready: { label: 'Ready', icon: CheckCircle2, className: 'bg-success/10 text-success border-success/20' },
-  claimed: { label: 'Claimed', icon: Package, className: 'bg-muted text-muted-foreground border-muted' },
-};
+// Modern SVG Icons
+const PlusIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </svg>
+);
 
-const priorityMultiplier: Record<LaundryPriority, number> = {
-  normal: 1,
-  express: 1.5,
-  rush: 2,
+const SearchIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const FilterIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+  </svg>
+);
+
+const ClockIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-3 w-3", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const LoaderIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-3 w-3", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 12a9 9 0 11-6.219-8.56" />
+  </svg>
+);
+
+const CheckIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-3 w-3", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const PackageIcon = ({ className }: { className?: string }) => (
+  <svg className={cn("h-3 w-3", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+  </svg>
+);
+
+const EyeIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+const EditIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+  </svg>
+);
+
+const MessageIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+  </svg>
+);
+
+const SendIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <line x1="22" y1="2" x2="11" y2="13" />
+    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+  </svg>
+);
+
+type OrderStatus = 'pending' | 'processing' | 'ready' | 'claimed';
+
+const statusConfig: Record<OrderStatus, { label: string; icon: React.FC<{ className?: string }>; className: string }> = {
+  pending: { label: 'Pending', icon: ClockIcon, className: 'bg-warning/10 text-warning border-warning/20' },
+  processing: { label: 'Processing', icon: LoaderIcon, className: 'bg-info/10 text-info border-info/20' },
+  ready: { label: 'Ready', icon: CheckIcon, className: 'bg-success/10 text-success border-success/20' },
+  claimed: { label: 'Claimed', icon: PackageIcon, className: 'bg-muted text-muted-foreground border-muted' },
 };
 
 export default function Orders() {
-  const [orders, setOrders] = useState<LaundryOrder[]>(initialOrders);
+  const { orders, isLoading, createOrder, updateOrder, deleteOrder } = useOrders();
+  const { customers } = useCustomers();
+  const { services } = useServices();
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [isEditOrderOpen, setIsEditOrderOpen] = useState(false);
   const [isViewOrderOpen, setIsViewOrderOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<LaundryOrder | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // New order form state
   const [newOrder, setNewOrder] = useState({
-    customerId: "",
-    laundryTypeId: "",
-    weight: "",
-    priority: "normal" as LaundryPriority,
+    customer_id: "",
+    service_id: "",
+    total_items: "",
+    priority: "normal",
+    notes: "",
   });
 
   const filteredOrders = orders.filter((order) => {
-    const matchesSearch = order.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.id.includes(searchQuery);
+    const matchesSearch = 
+      order.customer?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.order_number.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const calculateAmount = (laundryTypeId: string, weight: number, priority: LaundryPriority) => {
-    const laundryType = laundryTypes.find(lt => lt.id === laundryTypeId);
-    if (!laundryType) return 0;
-    return laundryType.pricePerKg * weight * priorityMultiplier[priority];
+  const calculateAmount = (serviceId: string, quantity: number, priority: string) => {
+    const service = services.find(s => s.id === serviceId);
+    if (!service) return 0;
+    const multiplier = priority === 'express' ? 1.5 : priority === 'rush' ? 2 : 1;
+    return Number(service.price) * quantity * multiplier;
   };
 
-  const handleCreateOrder = () => {
-    if (!newOrder.customerId || !newOrder.laundryTypeId || !newOrder.weight) {
+  const handleCreateOrder = async () => {
+    if (!newOrder.customer_id || !newOrder.service_id || !newOrder.total_items) {
       toast.error("Please fill all required fields");
       return;
     }
 
-    const customer = customers.find(c => c.id === newOrder.customerId);
-    const laundryType = laundryTypes.find(lt => lt.id === newOrder.laundryTypeId);
-    
-    if (!customer || !laundryType) return;
+    setIsSubmitting(true);
+    const quantity = parseInt(newOrder.total_items) || 1;
+    const amount = calculateAmount(newOrder.service_id, quantity, newOrder.priority);
 
-    const weight = parseFloat(newOrder.weight);
-    const amount = calculateAmount(newOrder.laundryTypeId, weight, newOrder.priority);
-
-    const order: LaundryOrder = {
-      id: (orders.length + 1).toString(),
-      customerId: customer.id,
-      customerName: customer.name,
-      customerPhone: customer.phone,
-      laundryTypeId: laundryType.id,
-      laundryTypeName: laundryType.name,
-      weight,
+    const result = await createOrder({
+      customer_id: newOrder.customer_id,
+      service_id: newOrder.service_id,
+      total_items: quantity,
+      total_amount: amount,
       priority: newOrder.priority,
+      notes: newOrder.notes || undefined,
       status: 'pending',
-      amount,
-      createdAt: new Date(),
-    };
+    });
 
-    setOrders([order, ...orders]);
-    setNewOrder({ customerId: "", laundryTypeId: "", weight: "", priority: "normal" });
-    setIsNewOrderOpen(false);
-    toast.success("Order created successfully!");
-    
-    // Simulate SMS notification
-    if (customer.phone) {
-      toast.info(`SMS sent to ${customer.phone}: New order #${order.id} received. Amount: ₦${amount.toLocaleString()}`);
+    setIsSubmitting(false);
+    if (result) {
+      setNewOrder({ customer_id: "", service_id: "", total_items: "", priority: "normal", notes: "" });
+      setIsNewOrderOpen(false);
     }
   };
 
-  const handleUpdateStatus = (orderId: string, newStatus: LaundryStatus) => {
-    setOrders(orders.map(order => {
-      if (order.id === orderId) {
-        const updatedOrder = { 
-          ...order, 
-          status: newStatus,
-          ...(newStatus === 'claimed' && { claimedAt: new Date() })
-        };
-        
-        // Send SMS notification based on status change
-        if (order.customerPhone) {
-          if (newStatus === 'processing') {
-            toast.info(`SMS sent to ${order.customerPhone}: Your laundry #${orderId} is now being processed.`);
-          } else if (newStatus === 'ready') {
-            toast.info(`SMS sent to ${order.customerPhone}: Your laundry #${orderId} is ready for pickup!`);
-          } else if (newStatus === 'claimed') {
-            toast.info(`SMS sent to ${order.customerPhone}: Thank you! Order #${orderId} has been collected.`);
-          }
-        }
-        
-        return updatedOrder;
-      }
-      return order;
-    }));
+  const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
+    await updateOrder(orderId, { status: newStatus });
     toast.success(`Order status updated to ${newStatus}!`);
   };
 
-  const handleEditOrder = () => {
+  const handleEditOrder = async () => {
     if (!selectedOrder) return;
     
-    setOrders(orders.map(order => 
-      order.id === selectedOrder.id ? selectedOrder : order
-    ));
-    setIsEditOrderOpen(false);
-    setSelectedOrder(null);
-    toast.success("Order updated successfully!");
+    setIsSubmitting(true);
+    const success = await updateOrder(selectedOrder.id, {
+      service_id: selectedOrder.service_id,
+      total_items: selectedOrder.total_items,
+      total_amount: selectedOrder.total_amount,
+      priority: selectedOrder.priority,
+      notes: selectedOrder.notes,
+    });
+    
+    setIsSubmitting(false);
+    if (success) {
+      setIsEditOrderOpen(false);
+      setSelectedOrder(null);
+    }
   };
 
-  const handleDeleteOrder = () => {
+  const handleDeleteOrder = async () => {
     if (!selectedOrder) return;
-    setOrders(orders.filter(order => order.id !== selectedOrder.id));
-    setIsDeleteDialogOpen(false);
-    setSelectedOrder(null);
-    toast.success("Order deleted successfully!");
+    
+    setIsSubmitting(true);
+    const success = await deleteOrder(selectedOrder.id);
+    setIsSubmitting(false);
+    
+    if (success) {
+      setIsDeleteDialogOpen(false);
+      setSelectedOrder(null);
+    }
   };
 
-  const formatDate = (date: Date) => {
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
     return new Intl.DateTimeFormat('en-NG', {
       month: 'short',
       day: 'numeric',
@@ -173,30 +238,53 @@ export default function Orders() {
     }).format(date);
   };
 
-  const sendSMSReminder = (order: LaundryOrder) => {
-    if (order.customerPhone) {
-      toast.success(`SMS reminder sent to ${order.customerPhone} for order #${order.id}`);
+  const sendSMSReminder = (order: Order) => {
+    if (order.customer?.phone) {
+      toast.success(`SMS reminder sent to ${order.customer.phone} for order ${order.order_number}`);
     } else {
       toast.error("No phone number available for this customer");
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-4 w-48 mt-2" />
+          </div>
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Skeleton className="h-10 flex-1" />
+          <Skeleton className="h-10 w-full sm:w-[180px]" />
+        </div>
+        <div className="bg-card rounded-xl border border-border/50 p-4">
+          {[1, 2, 3, 4, 5].map(i => (
+            <Skeleton key={i} className="h-16 w-full mb-3 last:mb-0" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Orders</h1>
-          <p className="text-muted-foreground mt-1">Manage laundry orders and track status</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Orders</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage laundry orders and track status</p>
         </div>
         <Dialog open={isNewOrderOpen} onOpenChange={setIsNewOrderOpen}>
           <DialogTrigger asChild>
-            <Button className="gradient-primary shadow-lg shadow-primary/25">
-              <Plus className="h-4 w-4 mr-2" />
-              New Order
+            <Button className="gradient-primary shadow-lg shadow-primary/25 w-full sm:w-auto">
+              <PlusIcon />
+              <span className="ml-2">New Order</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
+          <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Order</DialogTitle>
               <DialogDescription>
@@ -206,7 +294,7 @@ export default function Orders() {
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
                 <Label htmlFor="customer">Customer *</Label>
-                <Select value={newOrder.customerId} onValueChange={(v) => setNewOrder({...newOrder, customerId: v})}>
+                <Select value={newOrder.customer_id} onValueChange={(v) => setNewOrder({...newOrder, customer_id: v})}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select customer" />
                   </SelectTrigger>
@@ -220,15 +308,15 @@ export default function Orders() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="type">Laundry Type *</Label>
-                <Select value={newOrder.laundryTypeId} onValueChange={(v) => setNewOrder({...newOrder, laundryTypeId: v})}>
+                <Label htmlFor="service">Service *</Label>
+                <Select value={newOrder.service_id} onValueChange={(v) => setNewOrder({...newOrder, service_id: v})}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select type" />
+                    <SelectValue placeholder="Select service" />
                   </SelectTrigger>
                   <SelectContent>
-                    {laundryTypes.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.name} - ₦{type.pricePerKg.toLocaleString()}/kg
+                    {services.filter(s => s.is_active).map((service) => (
+                      <SelectItem key={service.id} value={service.id}>
+                        {service.name} - ₦{Number(service.price).toLocaleString()}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -236,19 +324,19 @@ export default function Orders() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="weight">Weight (kg) *</Label>
+                  <Label htmlFor="quantity">Quantity *</Label>
                   <Input 
-                    id="weight" 
+                    id="quantity" 
                     type="number" 
-                    placeholder="0.0" 
-                    step="0.5"
-                    value={newOrder.weight}
-                    onChange={(e) => setNewOrder({...newOrder, weight: e.target.value})}
+                    placeholder="1" 
+                    min="1"
+                    value={newOrder.total_items}
+                    onChange={(e) => setNewOrder({...newOrder, total_items: e.target.value})}
                   />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="priority">Priority</Label>
-                  <Select value={newOrder.priority} onValueChange={(v: LaundryPriority) => setNewOrder({...newOrder, priority: v})}>
+                  <Select value={newOrder.priority} onValueChange={(v) => setNewOrder({...newOrder, priority: v})}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select" />
                     </SelectTrigger>
@@ -260,19 +348,28 @@ export default function Orders() {
                   </Select>
                 </div>
               </div>
-              {newOrder.laundryTypeId && newOrder.weight && (
+              <div className="grid gap-2">
+                <Label htmlFor="notes">Notes</Label>
+                <Input 
+                  id="notes" 
+                  placeholder="Any special instructions..." 
+                  value={newOrder.notes}
+                  onChange={(e) => setNewOrder({...newOrder, notes: e.target.value})}
+                />
+              </div>
+              {newOrder.service_id && newOrder.total_items && (
                 <div className="bg-muted/50 rounded-lg p-4">
                   <p className="text-sm text-muted-foreground">Estimated Amount:</p>
                   <p className="text-2xl font-bold text-primary">
-                    ₦{calculateAmount(newOrder.laundryTypeId, parseFloat(newOrder.weight) || 0, newOrder.priority).toLocaleString()}
+                    ₦{calculateAmount(newOrder.service_id, parseInt(newOrder.total_items) || 0, newOrder.priority).toLocaleString()}
                   </p>
                 </div>
               )}
             </div>
-            <DialogFooter>
+            <DialogFooter className="gap-2 sm:gap-0">
               <Button variant="outline" onClick={() => setIsNewOrderOpen(false)}>Cancel</Button>
-              <Button onClick={handleCreateOrder} className="gradient-primary">
-                Create Order
+              <Button onClick={handleCreateOrder} className="gradient-primary" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating...' : 'Create Order'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -280,20 +377,24 @@ export default function Orders() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <SearchIcon />
+          </div>
           <Input
-            placeholder="Search by customer name or order ID..."
+            placeholder="Search by customer or order #..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9"
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <Filter className="h-4 w-4 mr-2" />
-            <SelectValue placeholder="Filter by status" />
+          <SelectTrigger className="w-full sm:w-[160px]">
+            <div className="flex items-center gap-2">
+              <FilterIcon />
+              <SelectValue placeholder="Filter" />
+            </div>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
@@ -305,16 +406,94 @@ export default function Orders() {
         </Select>
       </div>
 
-      {/* Orders List */}
-      <div className="bg-card rounded-xl shadow-card border border-border/50 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      {/* Orders - Mobile Card View */}
+      <div className="block sm:hidden space-y-3">
+        {filteredOrders.length === 0 ? (
+          <div className="bg-card rounded-xl border border-border/50 p-8 text-center">
+            <p className="text-muted-foreground">No orders found</p>
+          </div>
+        ) : (
+          filteredOrders.map((order) => {
+            const status = statusConfig[order.status as OrderStatus] || statusConfig.pending;
+            const StatusIcon = status.icon;
+
+            return (
+              <div 
+                key={order.id} 
+                className="bg-card rounded-xl border border-border/50 p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="font-mono text-xs text-muted-foreground">{order.order_number}</span>
+                    <p className="font-medium text-foreground">{order.customer?.name || 'Walk-in'}</p>
+                  </div>
+                  <Badge variant="outline" className={cn("text-xs gap-1", status.className)}>
+                    <StatusIcon className={cn(order.status === 'processing' && "animate-spin")} />
+                    {status.label}
+                  </Badge>
+                </div>
+                
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{order.service?.name || 'General'}</span>
+                  <span className="font-semibold text-primary">₦{order.total_amount.toLocaleString()}</span>
+                </div>
+                
+                <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                  <span className="text-xs text-muted-foreground">{formatDate(order.created_at)}</span>
+                  <div className="flex gap-1">
+                    <Select 
+                      value={order.status} 
+                      onValueChange={(value: OrderStatus) => handleUpdateStatus(order.id, value)}
+                    >
+                      <SelectTrigger className="h-8 w-[110px] text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="processing">Processing</SelectItem>
+                        <SelectItem value="ready">Ready</SelectItem>
+                        <SelectItem value="claimed">Claimed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button 
+                      size="icon" 
+                      variant="ghost"
+                      className="h-8 w-8"
+                      onClick={() => {
+                        setSelectedOrder(order);
+                        setIsViewOrderOpen(true);
+                      }}
+                    >
+                      <EyeIcon />
+                    </Button>
+                    <Button 
+                      size="icon" 
+                      variant="ghost"
+                      className="h-8 w-8 text-destructive"
+                      onClick={() => {
+                        setSelectedOrder(order);
+                        setIsDeleteDialogOpen(true);
+                      }}
+                    >
+                      <TrashIcon />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Orders - Desktop Table View */}
+      <div className="hidden sm:block bg-card rounded-xl shadow-card border border-border/50 overflow-hidden">
+        <ScrollArea className="w-full">
+          <table className="w-full min-w-[700px]">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Order ID</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Order #</th>
                 <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Customer</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground hidden md:table-cell">Service</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground hidden sm:table-cell">Weight</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Service</th>
                 <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Amount</th>
                 <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Status</th>
                 <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Actions</th>
@@ -322,44 +501,41 @@ export default function Orders() {
             </thead>
             <tbody className="divide-y divide-border">
               {filteredOrders.map((order) => {
-                const status = statusConfig[order.status];
+                const status = statusConfig[order.status as OrderStatus] || statusConfig.pending;
                 const StatusIcon = status.icon;
 
                 return (
                   <tr key={order.id} className="hover:bg-muted/30 transition-colors">
                     <td className="py-3 px-4">
-                      <span className="font-mono text-sm text-foreground">#{order.id.padStart(4, '0')}</span>
+                      <span className="font-mono text-sm text-foreground">{order.order_number}</span>
                     </td>
                     <td className="py-3 px-4">
                       <div>
-                        <p className="font-medium text-foreground">{order.customerName}</p>
-                        <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
+                        <p className="font-medium text-foreground">{order.customer?.name || 'Walk-in'}</p>
+                        <p className="text-xs text-muted-foreground">{formatDate(order.created_at)}</p>
                       </div>
                     </td>
-                    <td className="py-3 px-4 hidden md:table-cell">
-                      <div>
-                        <span className="text-sm text-foreground">{order.laundryTypeName}</span>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-foreground">{order.service?.name || 'General'}</span>
                         {order.priority !== 'normal' && (
-                          <Badge variant="outline" className="ml-2 text-xs">
+                          <Badge variant="outline" className="text-xs capitalize">
                             {order.priority}
                           </Badge>
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-4 hidden sm:table-cell">
-                      <span className="text-sm text-foreground">{order.weight} kg</span>
-                    </td>
                     <td className="py-3 px-4">
-                      <span className="font-semibold text-foreground">₦{order.amount.toLocaleString()}</span>
+                      <span className="font-semibold text-foreground">₦{order.total_amount.toLocaleString()}</span>
                     </td>
                     <td className="py-3 px-4">
                       <Select 
                         value={order.status} 
-                        onValueChange={(value: LaundryStatus) => handleUpdateStatus(order.id, value)}
+                        onValueChange={(value: OrderStatus) => handleUpdateStatus(order.id, value)}
                       >
                         <SelectTrigger className={cn("w-[130px] h-8 text-xs", status.className)}>
                           <div className="flex items-center gap-1">
-                            <StatusIcon className={cn("h-3 w-3", order.status === 'processing' && "animate-spin")} />
+                            <StatusIcon className={cn(order.status === 'processing' && "animate-spin")} />
                             <span>{status.label}</span>
                           </div>
                         </SelectTrigger>
@@ -382,7 +558,7 @@ export default function Orders() {
                             setIsViewOrderOpen(true);
                           }}
                         >
-                          <Eye className="h-4 w-4" />
+                          <EyeIcon />
                         </Button>
                         <Button 
                           size="sm" 
@@ -390,7 +566,7 @@ export default function Orders() {
                           className="text-muted-foreground hover:text-info"
                           onClick={() => sendSMSReminder(order)}
                         >
-                          <MessageSquare className="h-4 w-4" />
+                          <MessageIcon />
                         </Button>
                         <Button 
                           size="sm" 
@@ -401,7 +577,7 @@ export default function Orders() {
                             setIsEditOrderOpen(true);
                           }}
                         >
-                          <Edit2 className="h-4 w-4" />
+                          <EditIcon />
                         </Button>
                         <Button 
                           size="sm" 
@@ -412,7 +588,7 @@ export default function Orders() {
                             setIsDeleteDialogOpen(true);
                           }}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <TrashIcon />
                         </Button>
                       </div>
                     </td>
@@ -421,7 +597,7 @@ export default function Orders() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         {filteredOrders.length === 0 && (
           <div className="text-center py-12">
             <p className="text-muted-foreground">No orders found</p>
@@ -431,11 +607,11 @@ export default function Orders() {
 
       {/* View Order Dialog */}
       <Dialog open={isViewOrderOpen} onOpenChange={setIsViewOrderOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Order Details</DialogTitle>
             <DialogDescription>
-              Order #{selectedOrder?.id.padStart(4, '0')}
+              {selectedOrder?.order_number}
             </DialogDescription>
           </DialogHeader>
           {selectedOrder && (
@@ -443,19 +619,19 @@ export default function Orders() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Customer</p>
-                  <p className="font-medium">{selectedOrder.customerName}</p>
+                  <p className="font-medium">{selectedOrder.customer?.name || 'Walk-in'}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Phone</p>
-                  <p className="font-medium">{selectedOrder.customerPhone}</p>
+                  <p className="font-medium">{selectedOrder.customer?.phone || 'N/A'}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Service</p>
-                  <p className="font-medium">{selectedOrder.laundryTypeName}</p>
+                  <p className="font-medium">{selectedOrder.service?.name || 'General'}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Weight</p>
-                  <p className="font-medium">{selectedOrder.weight} kg</p>
+                  <p className="text-sm text-muted-foreground">Items</p>
+                  <p className="font-medium">{selectedOrder.total_items}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Priority</p>
@@ -463,31 +639,32 @@ export default function Orders() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Status</p>
-                  <Badge variant="outline" className={statusConfig[selectedOrder.status].className}>
-                    {statusConfig[selectedOrder.status].label}
+                  <Badge variant="outline" className={(statusConfig[selectedOrder.status as OrderStatus] || statusConfig.pending).className}>
+                    {(statusConfig[selectedOrder.status as OrderStatus] || statusConfig.pending).label}
                   </Badge>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Created</p>
-                  <p className="font-medium">{formatDate(selectedOrder.createdAt)}</p>
+                  <p className="font-medium">{formatDate(selectedOrder.created_at)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Amount</p>
-                  <p className="font-bold text-primary text-lg">₦{selectedOrder.amount.toLocaleString()}</p>
+                  <p className="font-bold text-primary text-lg">₦{selectedOrder.total_amount.toLocaleString()}</p>
                 </div>
               </div>
-              {selectedOrder.claimedAt && (
-                <div className="bg-success/10 rounded-lg p-3">
-                  <p className="text-sm text-success">Claimed on {formatDate(selectedOrder.claimedAt)}</p>
+              {selectedOrder.notes && (
+                <div className="bg-muted/30 rounded-lg p-3">
+                  <p className="text-sm text-muted-foreground">Notes</p>
+                  <p className="text-sm">{selectedOrder.notes}</p>
                 </div>
               )}
             </div>
           )}
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setIsViewOrderOpen(false)}>Close</Button>
             <Button onClick={() => selectedOrder && sendSMSReminder(selectedOrder)} className="gradient-primary">
-              <Send className="h-4 w-4 mr-2" />
-              Send SMS
+              <SendIcon />
+              <span className="ml-2">Send SMS</span>
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -495,27 +672,28 @@ export default function Orders() {
 
       {/* Edit Order Dialog */}
       <Dialog open={isEditOrderOpen} onOpenChange={setIsEditOrderOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Order</DialogTitle>
             <DialogDescription>
-              Update order #{selectedOrder?.id.padStart(4, '0')}
+              Update {selectedOrder?.order_number}
             </DialogDescription>
           </DialogHeader>
           {selectedOrder && (
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label>Laundry Type</Label>
+                <Label>Service</Label>
                 <Select 
-                  value={selectedOrder.laundryTypeId} 
+                  value={selectedOrder.service_id || ''} 
                   onValueChange={(v) => {
-                    const lt = laundryTypes.find(t => t.id === v);
-                    if (lt) {
+                    const service = services.find(s => s.id === v);
+                    if (service) {
+                      const amount = calculateAmount(v, selectedOrder.total_items || 1, selectedOrder.priority);
                       setSelectedOrder({
                         ...selectedOrder, 
-                        laundryTypeId: v,
-                        laundryTypeName: lt.name,
-                        amount: calculateAmount(v, selectedOrder.weight, selectedOrder.priority)
+                        service_id: v,
+                        service: { id: service.id, name: service.name, price: Number(service.price) },
+                        total_amount: amount
                       });
                     }
                   }}
@@ -524,9 +702,9 @@ export default function Orders() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {laundryTypes.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.name} - ₦{type.pricePerKg.toLocaleString()}/kg
+                    {services.filter(s => s.is_active).map((service) => (
+                      <SelectItem key={service.id} value={service.id}>
+                        {service.name} - ₦{Number(service.price).toLocaleString()}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -534,17 +712,18 @@ export default function Orders() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label>Weight (kg)</Label>
+                  <Label>Quantity</Label>
                   <Input 
                     type="number" 
-                    step="0.5"
-                    value={selectedOrder.weight}
+                    min="1"
+                    value={selectedOrder.total_items || 1}
                     onChange={(e) => {
-                      const weight = parseFloat(e.target.value) || 0;
+                      const qty = parseInt(e.target.value) || 1;
+                      const amount = calculateAmount(selectedOrder.service_id || '', qty, selectedOrder.priority);
                       setSelectedOrder({
                         ...selectedOrder,
-                        weight,
-                        amount: calculateAmount(selectedOrder.laundryTypeId, weight, selectedOrder.priority)
+                        total_items: qty,
+                        total_amount: amount
                       });
                     }}
                   />
@@ -553,11 +732,12 @@ export default function Orders() {
                   <Label>Priority</Label>
                   <Select 
                     value={selectedOrder.priority} 
-                    onValueChange={(v: LaundryPriority) => {
+                    onValueChange={(v) => {
+                      const amount = calculateAmount(selectedOrder.service_id || '', selectedOrder.total_items || 1, v);
                       setSelectedOrder({
                         ...selectedOrder,
                         priority: v,
-                        amount: calculateAmount(selectedOrder.laundryTypeId, selectedOrder.weight, v)
+                        total_amount: amount
                       });
                     }}
                   >
@@ -575,15 +755,15 @@ export default function Orders() {
               <div className="bg-muted/50 rounded-lg p-4">
                 <p className="text-sm text-muted-foreground">Updated Amount:</p>
                 <p className="text-2xl font-bold text-primary">
-                  ₦{selectedOrder.amount.toLocaleString()}
+                  ₦{selectedOrder.total_amount.toLocaleString()}
                 </p>
               </div>
             </div>
           )}
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setIsEditOrderOpen(false)}>Cancel</Button>
-            <Button onClick={handleEditOrder} className="gradient-primary">
-              Save Changes
+            <Button onClick={handleEditOrder} className="gradient-primary" disabled={isSubmitting}>
+              {isSubmitting ? 'Saving...' : 'Save Changes'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -595,13 +775,17 @@ export default function Orders() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Order</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete order #{selectedOrder?.id.padStart(4, '0')}? This action cannot be undone.
+              Are you sure you want to delete {selectedOrder?.order_number}? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteOrder} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Delete
+            <AlertDialogAction 
+              onClick={handleDeleteOrder} 
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Deleting...' : 'Delete'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
