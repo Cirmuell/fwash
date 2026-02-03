@@ -460,19 +460,17 @@ export function PricingCalculator() {
             <p className="text-xs text-muted-foreground">
               * Final price may vary based on item condition and special requirements
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex gap-3 w-full">
               <Button
                 variant="outline"
-                size="sm"
                 onClick={resetCalculator}
-                className="flex-1"
+                className="flex-1 h-10"
               >
                 Reset
               </Button>
               <Button
-                size="sm"
                 onClick={() => setShowCheckout(true)}
-                className="flex-1"
+                className="flex-1 h-10"
               >
                 <ShoppingBag className="h-4 w-4 mr-2" />
                 Place Order
