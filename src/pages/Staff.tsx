@@ -152,55 +152,71 @@ export default function Staff() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Staff Management</h1>
-        <p className="text-muted-foreground">Manage user roles and permissions</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Staff Management</h1>
+        <p className="text-sm text-muted-foreground mt-1">Manage user roles and permissions</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-blue">
+                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-stats-blue" style={{ filter: 'brightness(0) invert(1)' }} strokeWidth={1.75} />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Users</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.total}</h3>
+              </div>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">Admins</CardTitle>
-            <Crown className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.admins}</div>
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-orange">
+                <Crown className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Admins</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.admins}</h3>
+              </div>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">Staff</CardTitle>
-            <UserCheck className="h-4 w-4 text-success" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.staff}</div>
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-green">
+                <UserCheck className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Staff</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.staff}</h3>
+              </div>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">Users</CardTitle>
-            <User className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.users}</div>
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-cyan">
+                <User className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Users</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.users}</h3>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Staff Table */}
-      <Card>
+      <Card className="shadow-card border-border/50">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Shield className="h-5 w-5 text-primary" />
             All Users
           </CardTitle>
           <CardDescription>

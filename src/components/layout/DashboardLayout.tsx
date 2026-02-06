@@ -1,10 +1,11 @@
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { NotificationDropdown } from "./NotificationDropdown";
 import { Search, Sun, Moon, Menu } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -12,6 +13,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isDark, setIsDark] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -23,15 +25,32 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   }, [isDark]);
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full overflow-x-hidden bg-background">
-        <AppSidebar />
+        {/* Desktop Sidebar - always visible */}
+        <div className="hidden lg:block">
+          <AppSidebar />
+        </div>
+        
+        {/* Mobile Sidebar */}
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className="p-0 w-[280px]">
+            <AppSidebar />
+          </SheetContent>
+        </Sheet>
+
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 sm:h-16 border-b border-border bg-card sticky top-0 z-10 flex items-center justify-between px-3 sm:px-4 lg:px-6">
             <div className="flex items-center gap-2 sm:gap-4">
-              <SidebarTrigger className="lg:hidden">
+              {/* Mobile menu button */}
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="lg:hidden"
+                onClick={() => setMobileOpen(true)}
+              >
                 <Menu className="h-5 w-5" />
-              </SidebarTrigger>
+              </Button>
               <div className="relative hidden md:block">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 

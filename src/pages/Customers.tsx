@@ -159,12 +159,12 @@ export default function Customers() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Customers</h1>
-          <p className="text-muted-foreground mt-1">Manage your customer database</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Customers</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage your customer database</p>
         </div>
         <Dialog open={isAddCustomerOpen} onOpenChange={setIsAddCustomerOpen}>
           <DialogTrigger asChild>

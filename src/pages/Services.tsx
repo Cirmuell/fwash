@@ -83,12 +83,12 @@ export default function Services() {
   const avgPrice = services.reduce((sum, s) => sum + s.pricePerKg, 0) / totalServices;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Services</h1>
-          <p className="text-muted-foreground mt-1">Manage laundry service types and pricing</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Services</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage laundry service types and pricing</p>
         </div>
         <Dialog open={isAddServiceOpen} onOpenChange={setIsAddServiceOpen}>
           <DialogTrigger asChild>
@@ -149,37 +149,38 @@ export default function Services() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card rounded-xl shadow-card border border-border/50 p-5">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Tag className="h-5 w-5 text-primary" />
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="bg-card rounded-xl shadow-card border border-border/50 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-blue">
+              <Tag className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
             </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Total Services</p>
-              <p className="text-2xl font-bold text-foreground">{totalServices}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-card rounded-xl shadow-card border border-border/50 p-5">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-success/10 flex items-center justify-center">
-              <DollarSign className="h-5 w-5 text-success" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Average Price</p>
-              <p className="text-2xl font-bold text-foreground">₦{avgPrice.toLocaleString()}/kg</p>
+            <div className="flex-1 min-w-0 text-right">
+              <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Services</p>
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{totalServices}</h3>
             </div>
           </div>
         </div>
-        <div className="bg-card rounded-xl shadow-card border border-border/50 p-5">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-warning/10 flex items-center justify-center">
-              <Sparkles className="h-5 w-5 text-warning" />
+        <div className="bg-card rounded-xl shadow-card border border-border/50 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-green">
+              <DollarSign className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
             </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Premium Services</p>
-              <p className="text-2xl font-bold text-foreground">{services.filter(s => s.pricePerKg > 1000).length}</p>
+            <div className="flex-1 min-w-0 text-right">
+              <p className="text-xs sm:text-sm font-medium text-muted-foreground">Average Price</p>
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">₦{avgPrice.toLocaleString()}</h3>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">per kg</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-card rounded-xl shadow-card border border-border/50 p-4 sm:p-5 col-span-2 lg:col-span-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-orange">
+              <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
+            </div>
+            <div className="flex-1 min-w-0 text-right">
+              <p className="text-xs sm:text-sm font-medium text-muted-foreground">Premium Services</p>
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{services.filter(s => s.pricePerKg > 1000).length}</h3>
             </div>
           </div>
         </div>
