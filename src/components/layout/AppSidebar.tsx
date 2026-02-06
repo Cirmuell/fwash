@@ -1,4 +1,4 @@
-import { Home, ShoppingBag, Users, Tag, BarChart3, Settings, LogOut, Shirt, Shield } from "lucide-react";
+import { LayoutGrid, ShoppingBag, Users, Tag, BarChart3, Settings, LogOut, Shirt, Shield } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -15,15 +15,15 @@ import {
 } from "@/components/ui/sidebar";
 
 const mainMenuItems = [
-  { title: "Dashboard", url: "/dashboard", icon: Home },
-  { title: "Orders", url: "/orders", icon: ShoppingBag },
+  { title: "Dashboard", url: "/dashboard", icon: LayoutGrid },
   { title: "Customers", url: "/customers", icon: Users },
+  { title: "Orders", url: "/orders", icon: ShoppingBag },
 ];
 
 const adminMenuItems = [
   { title: "Services", url: "/services", icon: Tag },
   { title: "Reports", url: "/reports", icon: BarChart3 },
-  { title: "Staff Management", url: "/staff", icon: Shield },
+  { title: "Staff", url: "/staff", icon: Shield },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
@@ -48,39 +48,39 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar className="border-r-0">
+    <Sidebar className="border-r border-sidebar-border bg-sidebar">
       <SidebarHeader className="p-4 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-primary">
-            <Shirt className="h-5 w-5 text-sidebar-primary-foreground" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stats-blue text-stats-blue">
+            <Shirt className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="text-base font-semibold text-sidebar-foreground">FreshWash</h1>
-            <p className="text-xs text-sidebar-foreground/60">Laundry Management</p>
+            <h1 className="text-base font-semibold text-foreground">FreshWash</h1>
+            <p className="text-xs text-sidebar-muted">Laundry Management</p>
           </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-4">
+      <SidebarContent className="px-3 py-4">
         <SidebarGroup>
-          <SidebarGroupLabel className="px-3 text-xs font-medium text-sidebar-foreground/50 uppercase tracking-wider">
+          <SidebarGroupLabel className="px-3 text-[11px] font-medium text-sidebar-muted uppercase tracking-wider mb-2">
             Main Menu
           </SidebarGroupLabel>
-          <SidebarGroupContent className="mt-2">
-            <SidebarMenu>
+          <SidebarGroupContent>
+            <SidebarMenu className="space-y-1">
               {mainMenuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
                     className={`h-10 rounded-lg transition-all duration-200 ${
                       isActive(item.url)
-                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/25"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-2 border-sidebar-primary"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                     }`}
                   >
                     <NavLink to={item.url} className="flex items-center gap-3 px-3">
-                      <item.icon className="h-4 w-4" />
-                      <span className="font-medium">{item.title}</span>
+                      <item.icon className={`h-[18px] w-[18px] ${isActive(item.url) ? 'text-sidebar-primary' : ''}`} strokeWidth={1.75} />
+                      <span className="text-sm">{item.title}</span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -91,24 +91,24 @@ export function AppSidebar() {
 
         {isAdmin && (
           <SidebarGroup className="mt-6">
-            <SidebarGroupLabel className="px-3 text-xs font-medium text-sidebar-foreground/50 uppercase tracking-wider">
+            <SidebarGroupLabel className="px-3 text-[11px] font-medium text-sidebar-muted uppercase tracking-wider mb-2">
               Admin
             </SidebarGroupLabel>
-            <SidebarGroupContent className="mt-2">
-              <SidebarMenu>
+            <SidebarGroupContent>
+              <SidebarMenu className="space-y-1">
                 {adminMenuItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild
                       className={`h-10 rounded-lg transition-all duration-200 ${
                         isActive(item.url)
-                          ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-2 border-sidebar-primary"
+                          : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                       }`}
                     >
                       <NavLink to={item.url} className="flex items-center gap-3 px-3">
-                        <item.icon className="h-4 w-4" />
-                        <span className="font-medium">{item.title}</span>
+                        <item.icon className={`h-[18px] w-[18px] ${isActive(item.url) ? 'text-sidebar-primary' : ''}`} strokeWidth={1.75} />
+                        <span className="text-sm">{item.title}</span>
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -125,14 +125,14 @@ export function AppSidebar() {
             {getInitials(user?.email)}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-sidebar-foreground truncate">
+            <p className="text-sm font-medium text-foreground truncate">
               {user?.email?.split('@')[0] || 'User'}
             </p>
-            <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email}</p>
+            <p className="text-xs text-sidebar-muted truncate">{user?.email}</p>
           </div>
           <button 
             onClick={handleSignOut}
-            className="p-2 rounded-lg text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
+            className="p-2 rounded-lg text-sidebar-muted hover:text-foreground hover:bg-sidebar-accent transition-colors"
           >
             <LogOut className="h-4 w-4" />
           </button>

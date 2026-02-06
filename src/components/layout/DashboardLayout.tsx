@@ -24,10 +24,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full overflow-x-hidden">
+      <div className="min-h-screen flex w-full overflow-x-hidden bg-background">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 sm:h-16 border-b bg-card/80 backdrop-blur-sm sticky top-0 z-10 flex items-center justify-between px-3 sm:px-4 lg:px-6">
+          <header className="h-14 sm:h-16 border-b border-border bg-card sticky top-0 z-10 flex items-center justify-between px-3 sm:px-4 lg:px-6">
             <div className="flex items-center gap-2 sm:gap-4">
               <SidebarTrigger className="lg:hidden">
                 <Menu className="h-5 w-5" />
@@ -52,7 +52,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <NotificationDropdown />
             </div>
           </header>
-          <main className="flex-1 p-3 sm:p-4 lg:p-6 overflow-x-hidden">
+          <main className="flex-1 p-3 sm:p-4 lg:p-6 overflow-x-hidden bg-background">
             {children}
           </main>
         </div>

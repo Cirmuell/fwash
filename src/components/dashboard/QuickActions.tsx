@@ -1,39 +1,64 @@
-import { Plus, Package, UserPlus, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Plus, Users, Shirt, Tag } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
 const actions = [
-  { label: 'New Order', icon: Plus, variant: 'default' as const, path: '/orders', action: 'new' },
-  { label: 'Claim Order', icon: Package, variant: 'outline' as const, path: '/orders', filter: 'ready' },
-  { label: 'Add Customer', icon: UserPlus, variant: 'outline' as const, path: '/customers' },
-  { label: 'Daily Report', icon: FileText, variant: 'outline' as const, path: '/reports' },
+  { 
+    label: 'Add New Order', 
+    subtitle: 'Create order',
+    icon: Plus, 
+    path: '/orders',
+    colorClass: 'btn-stats-blue',
+  },
+  { 
+    label: 'Manage Customers', 
+    subtitle: 'View all',
+    icon: Users, 
+    path: '/customers',
+    colorClass: 'btn-stats-teal',
+  },
+  { 
+    label: 'Laundry Items', 
+    subtitle: 'Track items',
+    icon: Shirt, 
+    path: '/orders',
+    colorClass: 'btn-stats-coral',
+  },
+  { 
+    label: 'Service Items', 
+    subtitle: 'Manage',
+    icon: Tag, 
+    path: '/services',
+    colorClass: 'btn-stats-salmon',
+  },
 ];
 
 export function QuickActions() {
   const navigate = useNavigate();
 
-  const handleAction = (action: typeof actions[0]) => {
-    navigate(action.path);
+  const handleAction = (path: string) => {
+    navigate(path);
   };
 
   return (
     <div className="bg-card rounded-xl shadow-card border border-border/50 p-4 sm:p-5 animate-fade-in">
       <h3 className="font-semibold text-foreground mb-3 sm:mb-4">Quick Actions</h3>
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         {actions.map((action) => (
-          <Button 
+          <button 
             key={action.label} 
-            variant={action.variant}
-            onClick={() => handleAction(action)}
-            className={`h-auto py-3 sm:py-4 flex-col gap-1.5 sm:gap-2 text-xs sm:text-sm ${
-              action.variant === 'default' 
-                ? 'gradient-primary hover:opacity-90 shadow-lg shadow-primary/25' 
-                : ''
-            }`}
+            onClick={() => handleAction(action.path)}
+            className={cn(
+              "flex flex-col items-center justify-center gap-1.5 p-3 sm:p-4 rounded-xl transition-all duration-200 hover:opacity-90 active:scale-[0.98]",
+              action.colorClass
+            )}
           >
-            <action.icon className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="font-medium">{action.label}</span>
-          </Button>
+            <action.icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.75} />
+            <div className="text-center">
+              <span className="font-medium text-xs sm:text-sm block leading-tight">{action.label}</span>
+              <span className="text-[10px] sm:text-xs opacity-80 hidden sm:block">{action.subtitle}</span>
+            </div>
+          </button>
         ))}
       </div>
     </div>
