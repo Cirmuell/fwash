@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Laundry Management System - Fresh & Clean Design System */
+/* Laundry Management System - Modern SaaS Design System */
 
 @layer base {
   :root {
@@ -45,26 +45,37 @@
 
     --radius: 0.75rem;
 
-    --sidebar-background: 220 25% 10%;
-    --sidebar-foreground: 210 20% 90%;
-    --sidebar-primary: 174 72% 50%;
+    /* Modern Stats Colors */
+    --stats-blue: 217 91% 60%;
+    --stats-green: 160 84% 39%;
+    --stats-orange: 38 92% 50%;
+    --stats-cyan: 189 94% 43%;
+    --stats-coral: 12 76% 61%;
+    --stats-salmon: 16 85% 57%;
+    --stats-teal: 174 72% 40%;
+
+    /* Light Sidebar Theme */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 15% 40%;
+    --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 25% 15%;
-    --sidebar-accent-foreground: 210 20% 95%;
-    --sidebar-border: 220 20% 18%;
-    --sidebar-ring: 174 72% 50%;
+    --sidebar-accent: 217 91% 97%;
+    --sidebar-accent-foreground: 217 91% 50%;
+    --sidebar-border: 210 20% 92%;
+    --sidebar-ring: 217 91% 60%;
+    --sidebar-muted: 220 10% 55%;
 
     /* Custom gradients */
     --gradient-primary: linear-gradient(135deg, hsl(174 72% 40%) 0%, hsl(190 70% 45%) 100%);
     --gradient-success: linear-gradient(135deg, hsl(152 70% 40%) 0%, hsl(165 65% 45%) 100%);
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 20% 99%) 100%);
-    --gradient-sidebar: linear-gradient(180deg, hsl(220 25% 12%) 0%, hsl(220 25% 8%) 100%);
 
-    /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(220 25% 10% / 0.03);
-    --shadow-md: 0 4px 6px -1px hsl(220 25% 10% / 0.05), 0 2px 4px -2px hsl(220 25% 10% / 0.03);
-    --shadow-lg: 0 10px 15px -3px hsl(220 25% 10% / 0.06), 0 4px 6px -4px hsl(220 25% 10% / 0.03);
-    --shadow-card: 0 1px 3px hsl(220 25% 10% / 0.04), 0 6px 16px hsl(220 25% 10% / 0.04);
+    /* Softer Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(220 25% 10% / 0.02);
+    --shadow-md: 0 4px 6px -1px hsl(220 25% 10% / 0.04), 0 2px 4px -2px hsl(220 25% 10% / 0.02);
+    --shadow-lg: 0 10px 15px -3px hsl(220 25% 10% / 0.05), 0 4px 6px -4px hsl(220 25% 10% / 0.02);
+    --shadow-card: 0 1px 3px hsl(220 25% 10% / 0.03), 0 4px 12px hsl(220 25% 10% / 0.03);
+    --shadow-soft: 0 2px 8px hsl(220 25% 10% / 0.04);
   }
 
   .dark {
@@ -102,14 +113,25 @@
     --input: 220 20% 18%;
     --ring: 174 72% 50%;
 
+    /* Stats Colors - Dark Mode */
+    --stats-blue: 217 91% 65%;
+    --stats-green: 160 84% 45%;
+    --stats-orange: 38 92% 55%;
+    --stats-cyan: 189 94% 50%;
+    --stats-coral: 12 76% 65%;
+    --stats-salmon: 16 85% 62%;
+    --stats-teal: 174 72% 50%;
+
+    /* Dark Sidebar Theme */
     --sidebar-background: 220 25% 8%;
-    --sidebar-foreground: 210 20% 90%;
-    --sidebar-primary: 174 72% 50%;
-    --sidebar-primary-foreground: 220 25% 5%;
-    --sidebar-accent: 220 25% 12%;
-    --sidebar-accent-foreground: 210 20% 95%;
+    --sidebar-foreground: 210 15% 70%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 50% 15%;
+    --sidebar-accent-foreground: 217 91% 70%;
     --sidebar-border: 220 20% 15%;
-    --sidebar-ring: 174 72% 50%;
+    --sidebar-ring: 217 91% 60%;
+    --sidebar-muted: 210 10% 50%;
   }
 }
 
@@ -167,5 +189,83 @@
 
   .shadow-card {
     box-shadow: var(--shadow-card);
+  }
+
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* Stats color utilities */
+  .bg-stats-blue {
+    background-color: hsl(var(--stats-blue) / 0.1);
+  }
+  .text-stats-blue {
+    color: hsl(var(--stats-blue));
+  }
+  .bg-stats-green {
+    background-color: hsl(var(--stats-green) / 0.1);
+  }
+  .text-stats-green {
+    color: hsl(var(--stats-green));
+  }
+  .bg-stats-orange {
+    background-color: hsl(var(--stats-orange) / 0.1);
+  }
+  .text-stats-orange {
+    color: hsl(var(--stats-orange));
+  }
+  .bg-stats-cyan {
+    background-color: hsl(var(--stats-cyan) / 0.1);
+  }
+  .text-stats-cyan {
+    color: hsl(var(--stats-cyan));
+  }
+  .bg-stats-coral {
+    background-color: hsl(var(--stats-coral) / 0.1);
+  }
+  .text-stats-coral {
+    color: hsl(var(--stats-coral));
+  }
+  .bg-stats-salmon {
+    background-color: hsl(var(--stats-salmon) / 0.1);
+  }
+  .text-stats-salmon {
+    color: hsl(var(--stats-salmon));
+  }
+  .bg-stats-teal {
+    background-color: hsl(var(--stats-teal) / 0.1);
+  }
+  .text-stats-teal {
+    color: hsl(var(--stats-teal));
+  }
+
+  /* Solid button backgrounds */
+  .btn-stats-blue {
+    background-color: hsl(var(--stats-blue));
+    color: white;
+  }
+  .btn-stats-blue:hover {
+    background-color: hsl(var(--stats-blue) / 0.9);
+  }
+  .btn-stats-teal {
+    background-color: hsl(var(--stats-teal));
+    color: white;
+  }
+  .btn-stats-teal:hover {
+    background-color: hsl(var(--stats-teal) / 0.9);
+  }
+  .btn-stats-coral {
+    background-color: hsl(var(--stats-coral));
+    color: white;
+  }
+  .btn-stats-coral:hover {
+    background-color: hsl(var(--stats-coral) / 0.9);
+  }
+  .btn-stats-salmon {
+    background-color: hsl(var(--stats-salmon));
+    color: white;
+  }
+  .btn-stats-salmon:hover {
+    background-color: hsl(var(--stats-salmon) / 0.9);
   }
 }

@@ -56,6 +56,7 @@ export default {
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
+          muted: "hsl(var(--sidebar-muted))",
         },
         success: {
           DEFAULT: "hsl(var(--success))",
@@ -69,6 +70,15 @@ export default {
           DEFAULT: "hsl(var(--info))",
           foreground: "hsl(var(--info-foreground))",
         },
+        stats: {
+          blue: "hsl(var(--stats-blue))",
+          green: "hsl(var(--stats-green))",
+          orange: "hsl(var(--stats-orange))",
+          cyan: "hsl(var(--stats-cyan))",
+          coral: "hsl(var(--stats-coral))",
+          salmon: "hsl(var(--stats-salmon))",
+          teal: "hsl(var(--stats-teal))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -77,7 +87,7 @@ export default {
       },
       boxShadow: {
         'card': 'var(--shadow-card)',
-        'soft': 'var(--shadow-md)',
+        'soft': 'var(--shadow-soft)',
       },
       keyframes: {
         "accordion-down": {
