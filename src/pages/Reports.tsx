@@ -185,12 +185,12 @@ export default function Reports() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Reports & Analytics</h1>
-          <p className="text-muted-foreground mt-1">Business insights and performance metrics</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Reports & Analytics</h1>
+          <p className="text-sm text-muted-foreground mt-1">Business insights and performance metrics</p>
         </div>
         <div className="flex gap-2">
           <Select value={dateRange} onValueChange={setDateRange}>
@@ -217,66 +217,62 @@ export default function Reports() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="shadow-card border-border/50 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-full -mr-10 -mt-10" />
-          <CardContent className="p-5 relative">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Revenue</p>
-                <p className="text-2xl font-bold mt-1">₦{stats.totalRevenue.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground mt-1">{dateRange.replace('-', ' ')}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-green">
+                <DollarSign className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
-              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                <DollarSign className="h-6 w-6 text-primary" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-card border-border/50 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-info/5 rounded-full -mr-10 -mt-10" />
-          <CardContent className="p-5 relative">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Orders</p>
-                <p className="text-2xl font-bold mt-1">{stats.totalOrders}</p>
-                <p className="text-xs text-muted-foreground mt-1">{dateRange.replace('-', ' ')}</p>
-              </div>
-              <div className="h-12 w-12 rounded-xl bg-info/10 flex items-center justify-center">
-                <ShoppingBag className="h-6 w-6 text-info" />
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Revenue</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">₦{stats.totalRevenue.toLocaleString()}</h3>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">{dateRange.replace('-', ' ')}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-card border-border/50 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-success/5 rounded-full -mr-10 -mt-10" />
-          <CardContent className="p-5 relative">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Customers</p>
-                <p className="text-2xl font-bold mt-1">{customers.length}</p>
-                <p className="text-xs text-muted-foreground mt-1">All time</p>
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-blue">
+                <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
-              <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
-                <Users className="h-6 w-6 text-success" />
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Orders</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.totalOrders}</h3>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">{dateRange.replace('-', ' ')}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-card border-border/50 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-full -mr-10 -mt-10" />
-          <CardContent className="p-5 relative">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Avg Order Value</p>
-                <p className="text-2xl font-bold mt-1">₦{Math.round(stats.avgOrderValue).toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground mt-1">{dateRange.replace('-', ' ')}</p>
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-orange">
+                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
-              <div className="h-12 w-12 rounded-xl bg-warning/10 flex items-center justify-center">
-                <DollarSign className="h-6 w-6 text-warning" />
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Customers</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{customers.length}</h3>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">All time</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-cyan">
+                <DollarSign className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Avg Order Value</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">₦{Math.round(stats.avgOrderValue).toLocaleString()}</h3>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">{dateRange.replace('-', ' ')}</p>
               </div>
             </div>
           </CardContent>

@@ -103,12 +103,12 @@ export default function Settings() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Admin Dashboard</h1>
-          <p className="text-muted-foreground mt-1">Manage your shop settings and configurations</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Admin Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage your shop settings and configurations</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleExportData}>
@@ -125,53 +125,53 @@ export default function Settings() {
       {/* Quick Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="shadow-card border-border/50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Users className="h-5 w-5 text-primary" />
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-blue">
+                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Customers</p>
-                <p className="text-xl font-bold">{stats.totalCustomers}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="shadow-card border-border/50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-info/10 flex items-center justify-center">
-                <Database className="h-5 w-5 text-info" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Orders</p>
-                <p className="text-xl font-bold">{stats.totalOrders}</p>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Customers</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.totalCustomers}</h3>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card className="shadow-card border-border/50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-success/10 flex items-center justify-center">
-                <Settings2 className="h-5 w-5 text-success" />
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-cyan">
+                <Database className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Services</p>
-                <p className="text-xl font-bold">{stats.totalServices}</p>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Orders</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.totalOrders}</h3>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card className="shadow-card border-border/50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-warning/10 flex items-center justify-center">
-                <CreditCard className="h-5 w-5 text-warning" />
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-green">
+                <Settings2 className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Revenue</p>
-                <p className="text-xl font-bold">₦{(stats.totalRevenue / 1000).toFixed(0)}k</p>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Services</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">{stats.totalServices}</h3>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shadow-card border-border/50">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-orange">
+                <CreditCard className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground">Revenue</p>
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mt-1">₦{(stats.totalRevenue / 1000).toFixed(0)}k</h3>
               </div>
             </div>
           </CardContent>
