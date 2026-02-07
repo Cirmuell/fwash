@@ -162,7 +162,7 @@ export default function Staff() {
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="p-2.5 sm:p-3 rounded-xl shrink-0 bg-stats-blue">
-                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-stats-blue" style={{ filter: 'brightness(0) invert(1)' }} strokeWidth={1.75} />
+                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={1.75} />
               </div>
               <div className="flex-1 min-w-0 text-right">
                 <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Users</p>
