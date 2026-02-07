@@ -180,28 +180,26 @@ export default function Settings() {
 
       {/* Settings Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="h-auto flex flex-wrap gap-1 p-1 sm:grid sm:grid-cols-5">
-          <TabsTrigger value="shop" className="gap-1.5 px-3 py-2 text-xs sm:text-sm">
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5">
+          <TabsTrigger value="shop" className="gap-2">
             <Store className="h-4 w-4" />
-            <span>Shop</span>
+            <span className="hidden sm:inline">Shop</span>
           </TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-1.5 px-3 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="notifications" className="gap-2">
             <Bell className="h-4 w-4" />
-            <span className="hidden xs:inline">Alerts</span>
-            <span className="xs:hidden">🔔</span>
+            <span className="hidden sm:inline">Notifications</span>
           </TabsTrigger>
-          <TabsTrigger value="sms" className="gap-1.5 px-3 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="sms" className="gap-2">
             <MessageSquare className="h-4 w-4" />
-            <span>SMS</span>
+            <span className="hidden sm:inline">SMS</span>
           </TabsTrigger>
-          <TabsTrigger value="security" className="gap-1.5 px-3 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="security" className="gap-2">
             <Shield className="h-4 w-4" />
-            <span className="hidden xs:inline">Security</span>
-            <span className="xs:hidden">🔒</span>
+            <span className="hidden sm:inline">Security</span>
           </TabsTrigger>
-          <TabsTrigger value="data" className="gap-1.5 px-3 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="data" className="gap-2">
             <Database className="h-4 w-4" />
-            <span>Data</span>
+            <span className="hidden sm:inline">Data</span>
           </TabsTrigger>
         </TabsList>
 
