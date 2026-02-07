@@ -195,45 +195,45 @@
     box-shadow: var(--shadow-soft);
   }
 
-  /* Stats color utilities */
+  /* Stats color utilities - Solid backgrounds for icon containers */
   .bg-stats-blue {
-    background-color: hsl(var(--stats-blue) / 0.1);
+    background-color: hsl(var(--stats-blue));
   }
   .text-stats-blue {
     color: hsl(var(--stats-blue));
   }
   .bg-stats-green {
-    background-color: hsl(var(--stats-green) / 0.1);
+    background-color: hsl(var(--stats-green));
   }
   .text-stats-green {
     color: hsl(var(--stats-green));
   }
   .bg-stats-orange {
-    background-color: hsl(var(--stats-orange) / 0.1);
+    background-color: hsl(var(--stats-orange));
   }
   .text-stats-orange {
     color: hsl(var(--stats-orange));
   }
   .bg-stats-cyan {
-    background-color: hsl(var(--stats-cyan) / 0.1);
+    background-color: hsl(var(--stats-cyan));
   }
   .text-stats-cyan {
     color: hsl(var(--stats-cyan));
   }
   .bg-stats-coral {
-    background-color: hsl(var(--stats-coral) / 0.1);
+    background-color: hsl(var(--stats-coral));
   }
   .text-stats-coral {
     color: hsl(var(--stats-coral));
   }
   .bg-stats-salmon {
-    background-color: hsl(var(--stats-salmon) / 0.1);
+    background-color: hsl(var(--stats-salmon));
   }
   .text-stats-salmon {
     color: hsl(var(--stats-salmon));
   }
   .bg-stats-teal {
-    background-color: hsl(var(--stats-teal) / 0.1);
+    background-color: hsl(var(--stats-teal));
   }
   .text-stats-teal {
     color: hsl(var(--stats-teal));
