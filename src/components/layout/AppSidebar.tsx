@@ -27,7 +27,11 @@ const adminMenuItems = [
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  onNavigate?: () => void;
+}
+
+export function AppSidebar({ onNavigate }: AppSidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut, isAdmin } = useAuth();
@@ -40,6 +44,10 @@ export function AppSidebar() {
   const handleSignOut = async () => {
     await signOut();
     navigate('/');
+  };
+
+  const handleNavClick = () => {
+    onNavigate?.();
   };
 
   const getInitials = (email?: string | null) => {
@@ -78,7 +86,7 @@ export function AppSidebar() {
                         : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                     }`}
                   >
-                    <NavLink to={item.url} className="flex items-center gap-3 px-3">
+                    <NavLink to={item.url} className="flex items-center gap-3 px-3" onClick={handleNavClick}>
                       <item.icon className={`h-[18px] w-[18px] ${isActive(item.url) ? 'text-sidebar-primary' : ''}`} strokeWidth={1.75} />
                       <span className="text-sm">{item.title}</span>
                     </NavLink>
@@ -106,7 +114,7 @@ export function AppSidebar() {
                           : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                       }`}
                     >
-                      <NavLink to={item.url} className="flex items-center gap-3 px-3">
+                      <NavLink to={item.url} className="flex items-center gap-3 px-3" onClick={handleNavClick}>
                         <item.icon className={`h-[18px] w-[18px] ${isActive(item.url) ? 'text-sidebar-primary' : ''}`} strokeWidth={1.75} />
                         <span className="text-sm">{item.title}</span>
                       </NavLink>
