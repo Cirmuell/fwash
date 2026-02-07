@@ -59,8 +59,8 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
     <Sidebar collapsible="none" className="border-r border-sidebar-border bg-sidebar w-64">
       <SidebarHeader className="p-4 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stats-blue text-stats-blue">
-            <Shirt className="h-5 w-5 text-white" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
+            <Shirt className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
             <h1 className="text-base font-semibold text-foreground">FreshWash</h1>
@@ -69,7 +69,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 py-4">
+      <SidebarContent className="px-3 py-4 overflow-hidden">
         <SidebarGroup>
           <SidebarGroupLabel className="px-3 text-[11px] font-medium text-sidebar-muted uppercase tracking-wider mb-2">
             Main Menu
