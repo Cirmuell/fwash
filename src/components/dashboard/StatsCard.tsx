@@ -17,35 +17,35 @@ interface StatsCardProps {
 
 const variantStyles = {
   blue: {
-    iconBg: 'bg-stats-blue',
-    iconColor: 'text-stats-blue',
+    iconBg: "bg-stats-blue",
+    iconColor: "text-white",
   },
   green: {
-    iconBg: 'bg-stats-green',
-    iconColor: 'text-stats-green',
+    iconBg: "bg-stats-green",
+    iconColor: "text-white",
   },
   orange: {
-    iconBg: 'bg-stats-orange',
-    iconColor: 'text-stats-orange',
+    iconBg: "bg-stats-orange",
+    iconColor: "text-white",
   },
   cyan: {
-    iconBg: 'bg-stats-cyan',
-    iconColor: 'text-stats-cyan',
+    iconBg: "bg-stats-cyan",
+    iconColor: "text-white",
   },
   // Legacy variants mapped to new colors
   primary: {
-    iconBg: 'bg-stats-blue',
-    iconColor: 'text-stats-blue',
+    iconBg: "bg-stats-blue",
+    iconColor: "text-white",
   },
   success: {
-    iconBg: 'bg-stats-green',
-    iconColor: 'text-stats-green',
+    iconBg: "bg-stats-green",
+    iconColor: "text-white",
   },
   warning: {
-    iconBg: 'bg-stats-orange',
-    iconColor: 'text-stats-orange',
+    iconBg: "bg-stats-orange",
+    iconColor: "text-white",
   },
-};
+} as const;
 
 export function StatsCard({ title, value, subtitle, icon: Icon, trend, variant = 'blue', link }: StatsCardProps) {
   const styles = variantStyles[variant];
