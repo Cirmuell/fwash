@@ -8,9 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Users, Shield, UserCheck, UserX, Crown, User } from 'lucide-react';
+import { Loader2, Users, Shield, UserCheck, UserX, Crown, User, UsersRound } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Database } from '@/integrations/supabase/types';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 type AppRole = Database['public']['Enums']['app_role'];
 
@@ -151,10 +152,11 @@ export default function Staff() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Staff Management</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage user roles and permissions</p>
-      </div>
+      <PageHeader
+        icon={UsersRound}
+        title="Staff Management"
+        description="Manage user roles and permissions"
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

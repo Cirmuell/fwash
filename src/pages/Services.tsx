@@ -23,9 +23,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Plus, Edit2, Trash2, Tag, DollarSign, Sparkles } from "lucide-react";
+import { Plus, Edit2, Trash2, Tag, DollarSign, Sparkles, Shirt } from "lucide-react";
 import { LaundryType } from "@/types/laundry";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 export default function Services() {
   const [services, setServices] = useState<LaundryType[]>(initialTypes);
@@ -85,68 +86,69 @@ export default function Services() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Services</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage laundry service types and pricing</p>
-        </div>
-        <Dialog open={isAddServiceOpen} onOpenChange={setIsAddServiceOpen}>
-          <DialogTrigger asChild>
-            <Button className="gradient-primary shadow-lg shadow-primary/25">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Service
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Add New Service</DialogTitle>
-              <DialogDescription>
-                Create a new laundry service type
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="serviceName">Service Name *</Label>
-                <Input 
-                  id="serviceName" 
-                  placeholder="e.g., Premium Wash"
-                  value={newService.name}
-                  onChange={(e) => setNewService({...newService, name: e.target.value})}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="price">Price per Kg (₦) *</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₦</span>
+      <PageHeader
+        icon={Shirt}
+        title="Services"
+        description="Manage laundry service types and pricing"
+        actions={
+          <Dialog open={isAddServiceOpen} onOpenChange={setIsAddServiceOpen}>
+            <DialogTrigger asChild>
+              <Button className="gradient-primary shadow-lg shadow-primary/25">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Service
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle>Add New Service</DialogTitle>
+                <DialogDescription>
+                  Create a new laundry service type
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="serviceName">Service Name *</Label>
                   <Input 
-                    id="price" 
-                    type="number"
-                    className="pl-8"
-                    placeholder="0"
-                    value={newService.pricePerKg}
-                    onChange={(e) => setNewService({...newService, pricePerKg: e.target.value})}
+                    id="serviceName" 
+                    placeholder="e.g., Premium Wash"
+                    value={newService.name}
+                    onChange={(e) => setNewService({...newService, name: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="price">Price per Kg (₦) *</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₦</span>
+                    <Input 
+                      id="price" 
+                      type="number"
+                      className="pl-8"
+                      placeholder="0"
+                      value={newService.pricePerKg}
+                      onChange={(e) => setNewService({...newService, pricePerKg: e.target.value})}
+                    />
+                  </div>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea 
+                    id="description" 
+                    placeholder="Describe this service..."
+                    value={newService.description}
+                    onChange={(e) => setNewService({...newService, description: e.target.value})}
                   />
                 </div>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea 
-                  id="description" 
-                  placeholder="Describe this service..."
-                  value={newService.description}
-                  onChange={(e) => setNewService({...newService, description: e.target.value})}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsAddServiceOpen(false)}>Cancel</Button>
-              <Button onClick={handleAddService} className="gradient-primary">
-                Add Service
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsAddServiceOpen(false)}>Cancel</Button>
+                <Button onClick={handleAddService} className="gradient-primary">
+                  Add Service
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        }
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">

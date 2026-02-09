@@ -37,9 +37,11 @@ import {
   Upload,
   Trash2,
   Plus,
-  RefreshCw
+  RefreshCw,
+  Cog
 } from "lucide-react";
 import { customers, laundryOrders, laundryTypes } from "@/data/mockData";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState("shop");
@@ -105,22 +107,23 @@ export default function Settings() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Admin Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage your shop settings and configurations</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExportData}>
-            <Download className="h-4 w-4 mr-2" />
-            Export Data
-          </Button>
-          <Button className="gradient-primary">
-            <Save className="h-4 w-4 mr-2" />
-            Save All
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={Cog}
+        title="Admin Dashboard"
+        description="Manage your shop settings and configurations"
+        actions={
+          <>
+            <Button variant="outline" onClick={handleExportData}>
+              <Download className="h-4 w-4 mr-2" />
+              Export Data
+            </Button>
+            <Button className="gradient-primary">
+              <Save className="h-4 w-4 mr-2" />
+              Save All
+            </Button>
+          </>
+        }
+      />
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

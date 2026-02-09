@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, Calendar, Download, RefreshCw, Clock, CheckCircle2, Package } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, ShoppingBag, Users, Calendar, Download, RefreshCw, Clock, CheckCircle2, Package, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import { startOfWeek, startOfMonth, startOfYear, subMonths, isAfter, format, eachDayOfInterval, subDays } from "date-fns";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 export default function Reports() {
   const [dateRange, setDateRange] = useState("this-month");
@@ -187,34 +188,35 @@ export default function Reports() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Reports & Analytics</h1>
-          <p className="text-sm text-muted-foreground mt-1">Business insights and performance metrics</p>
-        </div>
-        <div className="flex gap-2">
-          <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-[160px]">
-              <Calendar className="h-4 w-4 mr-2" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="today">Today</SelectItem>
-              <SelectItem value="this-week">This Week</SelectItem>
-              <SelectItem value="this-month">This Month</SelectItem>
-              <SelectItem value="last-month">Last Month</SelectItem>
-              <SelectItem value="this-year">This Year</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant="outline" size="icon" onClick={refreshData}>
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-          <Button onClick={exportReport} className="gradient-primary">
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={BarChart3}
+        title="Reports & Analytics"
+        description="Business insights and performance metrics"
+        actions={
+          <>
+            <Select value={dateRange} onValueChange={setDateRange}>
+              <SelectTrigger className="w-[160px]">
+                <Calendar className="h-4 w-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="today">Today</SelectItem>
+                <SelectItem value="this-week">This Week</SelectItem>
+                <SelectItem value="this-month">This Month</SelectItem>
+                <SelectItem value="last-month">Last Month</SelectItem>
+                <SelectItem value="this-year">This Year</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="icon" onClick={refreshData}>
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+            <Button onClick={exportReport} className="gradient-primary">
+              <Download className="h-4 w-4 mr-2" />
+              Export
+            </Button>
+          </>
+        }
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
