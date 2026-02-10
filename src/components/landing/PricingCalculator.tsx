@@ -148,8 +148,8 @@ export function PricingCalculator() {
 
       setOrderPlaced('SUBMITTED');
       toast({
-        title: 'Order submitted!',
-        description: 'Your order has been submitted and is awaiting staff approval.',
+        title: 'Order placed!',
+        description: 'Your order has been received and is awaiting confirmation.',
       });
     } catch (error: any) {
       toast({
@@ -194,8 +194,8 @@ export function PricingCalculator() {
             <Check className="h-10 w-10 text-success" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-foreground">Order Submitted!</h2>
-            <p className="text-muted-foreground">Your order has been submitted and is awaiting staff approval. You'll be contacted once it's confirmed.</p>
+            <h2 className="text-2xl font-bold text-foreground">Order Placed!</h2>
+            <p className="text-muted-foreground">Your order has been received and is awaiting confirmation. You'll be contacted once it's confirmed.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button variant="outline" className="flex-1" onClick={resetCalculator}>
