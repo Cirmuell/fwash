@@ -58,18 +58,18 @@ export function useNotifications() {
   };
 
   const markAllAsRead = async () => {
+    // Optimistically update UI immediately
+    setNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
+    setUnreadCount(0);
+
     const { error } = await supabase
       .from('notifications')
       .update({ status: 'read' })
       .eq('status', 'sent');
 
-    if (!error) {
-      setNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
-      setUnreadCount(0);
-      toast({
-        title: 'All caught up!',
-        description: 'All notifications marked as read.',
-      });
+    if (error) {
+      // Revert on failure
+      fetchNotifications();
     }
   };
 
