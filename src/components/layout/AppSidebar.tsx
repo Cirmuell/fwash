@@ -1,4 +1,4 @@
-import { LayoutGrid, ShoppingBag, Users, Tag, BarChart3, Settings, LogOut, Shirt, Shield } from "lucide-react";
+import { LayoutGrid, ShoppingBag, Users, Tag, BarChart3, Settings, LogOut, Shirt, Shield, ClipboardCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -18,6 +18,7 @@ const mainMenuItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutGrid },
   { title: "Customers", url: "/customers", icon: Users },
   { title: "Orders", url: "/orders", icon: ShoppingBag },
+  { title: "Pending Orders", url: "/pending-orders", icon: ClipboardCheck },
 ];
 
 const adminMenuItems = [

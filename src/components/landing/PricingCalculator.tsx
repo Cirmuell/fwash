@@ -124,22 +124,6 @@ export function PricingCalculator() {
     setIsPlacingOrder(true);
 
     try {
-      // Create customer first
-      const { data: customerData, error: customerError } = await supabase
-        .from('customers')
-        .insert({
-          name: customerInfo.name.trim(),
-          phone: customerInfo.phone.trim(),
-          email: customerInfo.email.trim() || null,
-        })
-        .select()
-        .single();
-
-      if (customerError) throw customerError;
-
-      // Get the first selected service for the order
-      const firstService = Array.from(selectedServices.values())[0];
-      
       // Build items array
       const items = Array.from(selectedServices.values()).map(({ service, quantity }) => ({
         service_id: service.id,
@@ -149,36 +133,27 @@ export function PricingCalculator() {
         subtotal: service.price * quantity,
       }));
 
-      // Generate order number
-      const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}`;
+      // Submit via secure RPC — goes to pending_orders for staff approval
+      const { data, error } = await supabase.rpc('submit_public_order', {
+        p_customer_name: customerInfo.name.trim(),
+        p_customer_phone: customerInfo.phone.trim(),
+        p_customer_email: customerInfo.email.trim() || null,
+        p_items: items,
+        p_total_items: totalItems,
+        p_total_amount: totalAmount,
+        p_notes: customerInfo.notes.trim() || null,
+      });
 
-      // Create the order
-      const { data: orderData, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          order_number: orderNumber,
-          customer_id: customerData.id,
-          service_id: firstService?.service.id || null,
-          items: items,
-          total_items: totalItems,
-          total_amount: totalAmount,
-          notes: customerInfo.notes.trim() || null,
-          status: 'pending',
-          priority: 'normal',
-        })
-        .select()
-        .single();
+      if (error) throw error;
 
-      if (orderError) throw orderError;
-
-      setOrderPlaced(orderNumber);
+      setOrderPlaced('SUBMITTED');
       toast({
-        title: 'Order placed successfully!',
-        description: `Your order number is ${orderNumber}`,
+        title: 'Order submitted!',
+        description: 'Your order has been submitted and is awaiting staff approval.',
       });
     } catch (error: any) {
       toast({
-        title: 'Error placing order',
+        title: 'Error submitting order',
         description: error.message || 'Something went wrong. Please try again.',
         variant: 'destructive',
       });
@@ -219,33 +194,12 @@ export function PricingCalculator() {
             <Check className="h-10 w-10 text-success" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-foreground">Order Placed!</h2>
-            <p className="text-muted-foreground">Your laundry order has been received</p>
-          </div>
-          <div className="bg-muted/50 rounded-xl p-4 space-y-2">
-            <p className="text-sm text-muted-foreground">Your Order Number</p>
-            <div className="flex items-center justify-center gap-2">
-              <span className="text-2xl font-bold text-primary">{orderPlaced}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={copyOrderNumber}
-              >
-                {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">Save this number to track your order</p>
+            <h2 className="text-2xl font-bold text-foreground">Order Submitted!</h2>
+            <p className="text-muted-foreground">Your order has been submitted and is awaiting staff approval. You'll be contacted once it's confirmed.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button variant="outline" className="flex-1" onClick={resetCalculator}>
               Place Another Order
-            </Button>
-            <Button 
-              className="flex-1" 
-              onClick={() => window.location.href = `/track?order=${orderPlaced}`}
-            >
-              Track Order
             </Button>
           </div>
         </CardContent>

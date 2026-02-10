@@ -17,6 +17,7 @@ import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import TrackOrder from "./pages/TrackOrder";
 import Staff from "./pages/Staff";
+import PendingOrders from "./pages/PendingOrders";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -41,6 +42,11 @@ const App = () => (
               <Route path="/orders" element={
                 <ProtectedRoute>
                   <DashboardLayout><Orders /></DashboardLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/pending-orders" element={
+                <ProtectedRoute>
+                  <DashboardLayout><PendingOrders /></DashboardLayout>
                 </ProtectedRoute>
               } />
               <Route path="/customers" element={
