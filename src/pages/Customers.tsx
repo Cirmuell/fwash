@@ -26,7 +26,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Search, Phone, Mail, MapPin, ShoppingBag, Edit2, Trash2, User, Calendar, MessageSquare, TrendingUp } from "lucide-react";
+import { Plus, Search, Phone, Mail, MapPin, ShoppingBag, Edit2, Trash2, User, Users, Calendar, MessageSquare, TrendingUp } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { toast } from "sonner";
 
 export default function Customers() {
@@ -161,73 +162,74 @@ export default function Customers() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Customers</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage your customer database</p>
-        </div>
-        <Dialog open={isAddCustomerOpen} onOpenChange={setIsAddCustomerOpen}>
-          <DialogTrigger asChild>
-            <Button className="gradient-primary shadow-lg shadow-primary/25">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Customer
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Add New Customer</DialogTitle>
-              <DialogDescription>
-                Create a new customer profile
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="name">Full Name *</Label>
-                <Input 
-                  id="name" 
-                  placeholder="Enter customer name"
-                  value={newCustomer.name}
-                  onChange={(e) => setNewCustomer({...newCustomer, name: e.target.value})}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="phone">Phone Number *</Label>
-                <Input 
-                  id="phone" 
-                  placeholder="08012345678"
-                  value={newCustomer.phone}
-                  onChange={(e) => setNewCustomer({...newCustomer, phone: e.target.value})}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input 
-                  id="email" 
-                  type="email"
-                  placeholder="customer@email.com"
-                  value={newCustomer.email}
-                  onChange={(e) => setNewCustomer({...newCustomer, email: e.target.value})}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="address">Address</Label>
-                <Input 
-                  id="address" 
-                  placeholder="Enter address"
-                  value={newCustomer.address}
-                  onChange={(e) => setNewCustomer({...newCustomer, address: e.target.value})}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsAddCustomerOpen(false)}>Cancel</Button>
-              <Button onClick={handleAddCustomer} className="gradient-primary" disabled={isSubmitting}>
-                {isSubmitting ? 'Adding...' : 'Add Customer'}
+      <PageHeader
+        icon={Users}
+        title="Customers"
+        description="Manage your customer database"
+        actions={
+          <Dialog open={isAddCustomerOpen} onOpenChange={setIsAddCustomerOpen}>
+            <DialogTrigger asChild>
+              <Button className="gradient-primary shadow-lg shadow-primary/25">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Customer
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle>Add New Customer</DialogTitle>
+                <DialogDescription>
+                  Create a new customer profile
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Full Name *</Label>
+                  <Input 
+                    id="name" 
+                    placeholder="Enter customer name"
+                    value={newCustomer.name}
+                    onChange={(e) => setNewCustomer({...newCustomer, name: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="phone">Phone Number *</Label>
+                  <Input 
+                    id="phone" 
+                    placeholder="08012345678"
+                    value={newCustomer.phone}
+                    onChange={(e) => setNewCustomer({...newCustomer, phone: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input 
+                    id="email" 
+                    type="email"
+                    placeholder="customer@email.com"
+                    value={newCustomer.email}
+                    onChange={(e) => setNewCustomer({...newCustomer, email: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="address">Address</Label>
+                  <Input 
+                    id="address" 
+                    placeholder="Enter address"
+                    value={newCustomer.address}
+                    onChange={(e) => setNewCustomer({...newCustomer, address: e.target.value})}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsAddCustomerOpen(false)}>Cancel</Button>
+                <Button onClick={handleAddCustomer} className="gradient-primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Adding...' : 'Add Customer'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        }
+      />
 
       {/* Search and Stats */}
       <div className="flex flex-col sm:flex-row gap-4">
