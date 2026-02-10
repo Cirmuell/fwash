@@ -5,8 +5,9 @@ import { QuickActions } from "@/components/dashboard/QuickActions";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { TopServices } from "@/components/dashboard/TopServices";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
-import { ShoppingCart, Wallet, Users, Clock } from "lucide-react";
+import { ShoppingCart, Wallet, Users, Clock, LayoutDashboard } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 export default function Dashboard() {
   const { stats, isLoading } = useDashboardStats();
@@ -14,10 +15,11 @@ export default function Dashboard() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Welcome back! Here's your business overview.</p>
-      </div>
+      <PageHeader
+        icon={LayoutDashboard}
+        title="Dashboard"
+        description="Welcome back! Here's your business overview."
+      />
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

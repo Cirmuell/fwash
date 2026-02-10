@@ -38,6 +38,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CustomerAutocomplete } from "@/components/orders/CustomerAutocomplete";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { ClipboardList } from "lucide-react";
 
 // Modern SVG Icons
 const PlusIcon = () => (
@@ -285,103 +287,104 @@ export default function Orders() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Orders</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage laundry orders and track status</p>
-        </div>
-        <Dialog open={isNewOrderOpen} onOpenChange={setIsNewOrderOpen}>
-          <DialogTrigger asChild>
-            <Button className="gradient-primary shadow-lg shadow-primary/25 w-full sm:w-auto">
-              <PlusIcon />
-              <span className="ml-2">New Order</span>
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Create New Order</DialogTitle>
-              <DialogDescription>
-                Add a new laundry order for a customer.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label>Customer *</Label>
-                <CustomerAutocomplete
-                  customers={customers}
-                  value={newOrder.customer_id}
-                  onSelect={(v) => setNewOrder({...newOrder, customer_id: v})}
-                  placeholder="Search by name or phone..."
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="service">Service *</Label>
-                <Select value={newOrder.service_id} onValueChange={(v) => setNewOrder({...newOrder, service_id: v})}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select service" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {services.filter(s => s.is_active).map((service) => (
-                      <SelectItem key={service.id} value={service.id}>
-                        {service.name} - ₦{Number(service.price).toLocaleString()}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
+      <PageHeader
+        icon={ClipboardList}
+        title="Orders"
+        description="Manage laundry orders and track status"
+        actions={
+          <Dialog open={isNewOrderOpen} onOpenChange={setIsNewOrderOpen}>
+            <DialogTrigger asChild>
+              <Button className="gradient-primary shadow-lg shadow-primary/25 w-full sm:w-auto">
+                <PlusIcon />
+                <span className="ml-2">New Order</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Create New Order</DialogTitle>
+                <DialogDescription>
+                  Add a new laundry order for a customer.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="quantity">Quantity *</Label>
-                  <Input 
-                    id="quantity" 
-                    type="number" 
-                    placeholder="1" 
-                    min="1"
-                    value={newOrder.total_items}
-                    onChange={(e) => setNewOrder({...newOrder, total_items: e.target.value})}
+                  <Label>Customer *</Label>
+                  <CustomerAutocomplete
+                    customers={customers}
+                    value={newOrder.customer_id}
+                    onSelect={(v) => setNewOrder({...newOrder, customer_id: v})}
+                    placeholder="Search by name or phone..."
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="priority">Priority</Label>
-                  <Select value={newOrder.priority} onValueChange={(v) => setNewOrder({...newOrder, priority: v})}>
+                  <Label htmlFor="service">Service *</Label>
+                  <Select value={newOrder.service_id} onValueChange={(v) => setNewOrder({...newOrder, service_id: v})}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select" />
+                      <SelectValue placeholder="Select service" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="normal">Normal</SelectItem>
-                      <SelectItem value="express">Express (+50%)</SelectItem>
-                      <SelectItem value="rush">Rush (+100%)</SelectItem>
+                      {services.filter(s => s.is_active).map((service) => (
+                        <SelectItem key={service.id} value={service.id}>
+                          {service.name} - ₦{Number(service.price).toLocaleString()}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="notes">Notes</Label>
-                <Input 
-                  id="notes" 
-                  placeholder="Any special instructions..." 
-                  value={newOrder.notes}
-                  onChange={(e) => setNewOrder({...newOrder, notes: e.target.value})}
-                />
-              </div>
-              {newOrder.service_id && newOrder.total_items && (
-                <div className="bg-muted/50 rounded-lg p-4">
-                  <p className="text-sm text-muted-foreground">Estimated Amount:</p>
-                  <p className="text-2xl font-bold text-primary">
-                    ₦{calculateAmount(newOrder.service_id, parseInt(newOrder.total_items) || 0, newOrder.priority).toLocaleString()}
-                  </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="quantity">Quantity *</Label>
+                    <Input 
+                      id="quantity" 
+                      type="number" 
+                      placeholder="1" 
+                      min="1"
+                      value={newOrder.total_items}
+                      onChange={(e) => setNewOrder({...newOrder, total_items: e.target.value})}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="priority">Priority</Label>
+                    <Select value={newOrder.priority} onValueChange={(v) => setNewOrder({...newOrder, priority: v})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="normal">Normal</SelectItem>
+                        <SelectItem value="express">Express (+50%)</SelectItem>
+                        <SelectItem value="rush">Rush (+100%)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-              )}
-            </div>
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" onClick={() => setIsNewOrderOpen(false)}>Cancel</Button>
-              <Button onClick={handleCreateOrder} className="gradient-primary" disabled={isSubmitting}>
-                {isSubmitting ? 'Creating...' : 'Create Order'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="notes">Notes</Label>
+                  <Input 
+                    id="notes" 
+                    placeholder="Any special instructions..." 
+                    value={newOrder.notes}
+                    onChange={(e) => setNewOrder({...newOrder, notes: e.target.value})}
+                  />
+                </div>
+                {newOrder.service_id && newOrder.total_items && (
+                  <div className="bg-muted/50 rounded-lg p-4">
+                    <p className="text-sm text-muted-foreground">Estimated Amount:</p>
+                    <p className="text-2xl font-bold text-primary">
+                      ₦{calculateAmount(newOrder.service_id, parseInt(newOrder.total_items) || 0, newOrder.priority).toLocaleString()}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <DialogFooter className="gap-2 sm:gap-0">
+                <Button variant="outline" onClick={() => setIsNewOrderOpen(false)}>Cancel</Button>
+                <Button onClick={handleCreateOrder} className="gradient-primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Creating...' : 'Create Order'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        }
+      />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
