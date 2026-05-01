@@ -22,6 +22,8 @@ export function useNotifications() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const { user } = useAuth();
+  // Stable per-mount instance id so the channel name doesn't change across renders
+  const instanceIdRef = useRef<string>(Math.random().toString(36).slice(2, 10));
 
   const fetchNotifications = useCallback(async () => {
     try {
