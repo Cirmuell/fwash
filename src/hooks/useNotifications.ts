@@ -93,15 +93,22 @@ export function useNotifications() {
   useEffect(() => {
     fetchNotifications();
 
-    // Subscribe to real-time notifications
+    if (!user) return;
+
+    // Deterministic per-user channel; clean up stale instance from StrictMode double-mount
+    const channelName = `notifications-${user.id}`;
+    const existing = supabase.getChannels().find((c) => c.topic === `realtime:${channelName}`);
+    if (existing) {
+      supabase.removeChannel(existing);
+    }
+
     const channel = supabase
-      .channel('notifications-realtime')
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications' },
         (payload) => {
           fetchNotifications();
-          // Show toast for new notification
           toast({
             title: 'New Notification',
             description: (payload.new as Notification).message,
@@ -113,7 +120,7 @@ export function useNotifications() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchNotifications, toast]);
+  }, [fetchNotifications, toast, user]);
 
   return {
     notifications,
