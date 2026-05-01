@@ -127,12 +127,22 @@ export function useDashboardStats() {
     }
   }, []);
 
+  const { user } = useAuth();
+
   useEffect(() => {
     fetchStats();
 
-    // Subscribe to real-time changes
+    if (!user) return;
+
+    // Deterministic per-user channel name; guard against StrictMode double-mount
+    const channelName = `dashboard-stats-${user.id}`;
+    const existing = supabase.getChannels().find((c) => c.topic === `realtime:${channelName}`);
+    if (existing) {
+      supabase.removeChannel(existing);
+    }
+
     const channel = supabase
-      .channel(`dashboard-stats-${Math.random().toString(36).slice(2)}`)
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'orders' },
@@ -148,7 +158,7 @@ export function useDashboardStats() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchStats]);
+  }, [fetchStats, user]);
 
   return { stats, weeklySales, isLoading, refetch: fetchStats };
 }
