@@ -129,7 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user,
     session,
     userRole,
-    isLoading,
+    isLoading: isLoading || (!!user && isRoleLoading && userRole === null),
     signIn,
     signUp,
     signOut,
