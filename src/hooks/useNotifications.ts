@@ -95,12 +95,8 @@ export function useNotifications() {
 
     if (!user) return;
 
-    // Deterministic per-user channel; clean up stale instance from StrictMode double-mount
-    const channelName = `notifications-${user.id}`;
-    const existing = supabase.getChannels().find((c) => c.topic === `realtime:${channelName}`);
-    if (existing) {
-      supabase.removeChannel(existing);
-    }
+    // Per-user + per-instance channel name (multiple components may mount this hook)
+    const channelName = `notifications-${user.id}-${Math.random().toString(36).slice(2, 10)}`;
 
     const channel = supabase
       .channel(channelName)
