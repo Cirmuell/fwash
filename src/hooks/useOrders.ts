@@ -101,9 +101,10 @@ export function useOrders() {
   };
 
   const updateOrder = async (id: string, updates: Partial<Order>) => {
+    const { customer, service, ...dbUpdates } = updates as any;
     const { error } = await supabase
       .from('orders')
-      .update(updates)
+      .update(dbUpdates)
       .eq('id', id);
 
     if (error) {

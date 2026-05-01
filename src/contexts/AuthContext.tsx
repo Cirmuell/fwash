@@ -23,16 +23,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRoleLoading, setIsRoleLoading] = useState(false);
 
   const fetchUserRole = async (userId: string) => {
-    const { data, error } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .single();
-    
-    if (data && !error) {
-      setUserRole(data.role as UserRole);
+    setIsRoleLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .single();
+
+      if (data && !error) {
+        setUserRole(data.role as UserRole);
+      } else {
+        setUserRole(null);
+      }
+    } finally {
+      setIsRoleLoading(false);
     }
   };
 
@@ -121,7 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user,
     session,
     userRole,
-    isLoading,
+    isLoading: isLoading || (!!user && isRoleLoading && userRole === null),
     signIn,
     signUp,
     signOut,
