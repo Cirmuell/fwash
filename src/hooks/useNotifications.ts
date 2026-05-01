@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,6 +22,8 @@ export function useNotifications() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const { user } = useAuth();
+  // Stable per-mount instance id so the channel name doesn't change across renders
+  const instanceIdRef = useRef<string>(Math.random().toString(36).slice(2, 10));
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -95,8 +97,8 @@ export function useNotifications() {
 
     if (!user) return;
 
-    // Per-user + per-instance channel name (multiple components may mount this hook)
-    const channelName = `notifications-${user.id}-${Math.random().toString(36).slice(2, 10)}`;
+    // Per-user + stable per-mount instance channel name
+    const channelName = `notifications-${user.id}-${instanceIdRef.current}`;
 
     const channel = supabase
       .channel(channelName)
