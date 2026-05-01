@@ -97,8 +97,8 @@ export function useNotifications() {
 
     if (!user) return;
 
-    // Per-user + per-instance channel name (multiple components may mount this hook)
-    const channelName = `notifications-${user.id}-${Math.random().toString(36).slice(2, 10)}`;
+    // Per-user + stable per-mount instance channel name
+    const channelName = `notifications-${user.id}-${instanceIdRef.current}`;
 
     const channel = supabase
       .channel(channelName)
