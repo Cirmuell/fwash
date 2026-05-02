@@ -139,58 +139,30 @@ export default function TrackOrder() {
     setIsSearching(true);
     setError("");
     
-    let cleanId = orderNum.replace('#', '').trim().toUpperCase();
-    
-    let { data, error: fetchError } = await supabase
-      .from('orders')
-      .select(`
-        id, order_number, status, total_amount, total_items,
-        pickup_date, delivery_date, created_at, priority,
-        service:services(name),
-        customer:customers(name, phone)
-      `)
-      .eq('order_number', cleanId)
-      .maybeSingle();
+    const cleanId = orderNum.replace('#', '').trim();
 
-    if (!data && !fetchError && !cleanId.startsWith('ORD-')) {
-      const prefixedId = `ORD-${cleanId}`;
-      const result = await supabase
-        .from('orders')
-        .select(`
-          id, order_number, status, total_amount, total_items,
-          pickup_date, delivery_date, created_at, priority,
-          service:services(name),
-          customer:customers(name, phone)
-        `)
-        .eq('order_number', prefixedId)
-        .maybeSingle();
-      
-      data = result.data;
-      fetchError = result.error;
-    }
-    
-    if (!data && !fetchError) {
-      const result = await supabase
-        .from('orders')
-        .select(`
-          id, order_number, status, total_amount, total_items,
-          pickup_date, delivery_date, created_at, priority,
-          service:services(name),
-          customer:customers(name, phone)
-        `)
-        .ilike('order_number', `%${cleanId}%`)
-        .limit(1)
-        .maybeSingle();
-      
-      data = result.data;
-      fetchError = result.error;
-    }
+    const { data, error: fetchError } = await supabase
+      .rpc('track_order', { p_order_number: cleanId });
+
+    const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
 
     if (fetchError) {
       setOrder(null);
       setError("An error occurred while searching. Please try again.");
-    } else if (data) {
-      setOrder(data as OrderData);
+    } else if (row) {
+      setOrder({
+        id: row.id,
+        order_number: row.order_number,
+        status: row.status,
+        total_amount: Number(row.total_amount),
+        total_items: row.total_items,
+        pickup_date: row.pickup_date,
+        delivery_date: row.delivery_date,
+        created_at: row.created_at,
+        priority: row.priority,
+        service: row.service_name ? { name: row.service_name } : null,
+        customer: row.customer_name ? { name: row.customer_name, phone: row.customer_phone } : null,
+      });
       setError("");
     } else {
       setOrder(null);

@@ -371,6 +371,23 @@ export type Database = {
         }
         Returns: Json
       }
+      track_order: {
+        Args: { p_order_number: string }
+        Returns: {
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          delivery_date: string
+          id: string
+          order_number: string
+          pickup_date: string
+          priority: string
+          service_name: string
+          status: string
+          total_amount: number
+          total_items: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "staff" | "user"
