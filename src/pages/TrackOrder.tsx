@@ -224,44 +224,33 @@ export default function TrackOrder() {
           </p>
         </div>
 
-        {/* Search Box */}
-        <Card className="shadow-xl border-border/50 mb-6 sm:mb-10 overflow-hidden animate-slide-up">
-          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:p-6">
-            <div className="flex gap-2 sm:gap-3">
-              <div className="relative flex-1">
-                <div className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <SearchIcon />
-                </div>
-                <Input
-                  placeholder="e.g., ORD-TEST001 or 001"
-                  value={trackingId}
-                  onChange={(e) => setTrackingId(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="pl-10 sm:pl-12 h-12 sm:h-14 text-base sm:text-lg bg-card border-border/50 rounded-xl"
-                />
-              </div>
-              <Button 
-                onClick={handleSearch} 
-                className="h-11 sm:h-12 px-4 sm:px-6 rounded-xl shadow-lg"
-                disabled={isSearching}
-              >
-                {isSearching ? (
-                  <LoaderIcon />
-                ) : (
-                  <>
-                    <SearchIcon />
-                    <span className="ml-2 hidden sm:inline">Track</span>
-                  </>
-                )}
-              </Button>
+        {/* Search Box - rounded pill */}
+        <div className="mb-6 sm:mb-10 animate-slide-up">
+          <div className="flex items-center gap-2 bg-card border border-border/60 rounded-2xl p-2 shadow-xl">
+            <div className="pl-3 text-muted-foreground">
+              <SearchIcon />
             </div>
-            {error && (
-              <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl">
-                <p className="text-destructive text-sm">{error}</p>
-              </div>
-            )}
+            <Input
+              placeholder="e.g., ORD-TEST001 or 001"
+              value={trackingId}
+              onChange={(e) => setTrackingId(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              className="flex-1 h-11 bg-transparent border-0 shadow-none focus-visible:ring-0 text-base font-medium px-2"
+            />
+            <Button
+              onClick={handleSearch}
+              disabled={isSearching}
+              className="h-11 px-5 sm:px-6 rounded-xl font-bold shadow-lg shadow-primary/20"
+            >
+              {isSearching ? <LoaderIcon /> : <span>Track</span>}
+            </Button>
           </div>
-        </Card>
+          {error && (
+            <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl">
+              <p className="text-destructive text-sm">{error}</p>
+            </div>
+          )}
+        </div>
 
         {/* Order Result */}
         {order && (
