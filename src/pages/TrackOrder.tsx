@@ -267,64 +267,81 @@ export default function TrackOrder() {
         {order && (
           <div className="space-y-6 animate-fade-in">
             {/* Order Info Card */}
-            <Card className="shadow-xl border-border/50 overflow-hidden">
-              <div className="bg-gradient-to-r from-primary via-primary to-primary/80 px-6 py-6 text-primary-foreground">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div>
-                    <p className="text-primary-foreground/80 text-sm font-medium">Order Number</p>
-                    <p className="text-3xl sm:text-4xl font-bold">{order.order_number}</p>
-                  </div>
-                  <Badge 
-                    className={cn(
-                      "text-sm px-4 py-2 font-semibold",
-                      order.status === 'pending' && "bg-warning/20 text-warning border-warning/30",
-                      order.status === 'processing' && "bg-info/20 text-info border-info/30",
-                      order.status === 'ready' && "bg-success/20 text-success border-success/30",
-                      order.status === 'claimed' && "bg-muted text-muted-foreground border-muted",
-                    )}
-                  >
-                    {order.status === 'ready' ? '🎉 Ready for Pickup!' : order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                  </Badge>
+            <Card className="shadow-2xl border-border/50 overflow-hidden rounded-3xl">
+              {/* Bold teal header banner */}
+              <div className="bg-primary px-6 py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <p className="text-primary-foreground/70 text-[11px] font-bold uppercase tracking-[0.15em] mb-1">
+                    Order Number
+                  </p>
+                  <h2 className="text-primary-foreground text-2xl sm:text-3xl font-black tracking-tight">
+                    {order.order_number}
+                  </h2>
+                </div>
+                <div className="bg-background/90 px-4 py-1.5 rounded-full flex items-center gap-2 border border-background/40">
+                  <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  <span className="text-primary text-sm font-bold capitalize">
+                    {order.status === 'ready' ? 'Ready for Pickup' : order.status}
+                  </span>
                 </div>
               </div>
-              <CardContent className="p-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="flex items-start gap-4 p-4 bg-muted/30 rounded-xl">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <PackageIcon className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Service</p>
-                      <p className="font-semibold text-foreground">{order.service?.name || 'N/A'}</p>
-                      <Badge variant="secondary" className="mt-1 capitalize">{order.priority}</Badge>
-                    </div>
+
+              {/* Info tiles grid */}
+              <CardContent className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Service */}
+                <div className="bg-muted/30 p-4 rounded-2xl flex items-start gap-4">
+                  <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                    <PackageIcon className="h-5 w-5" />
                   </div>
-                  <div className="flex items-start gap-4 p-4 bg-muted/30 rounded-xl">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <CalendarIcon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Order Date</p>
-                      <p className="font-semibold text-foreground">{formatDate(order.created_at)}</p>
-                    </div>
+                  <div className="min-w-0">
+                    <p className="text-muted-foreground text-[10px] font-medium uppercase tracking-wider mb-1">
+                      Service
+                    </p>
+                    <p className="font-bold text-foreground truncate">{order.service?.name || 'N/A'}</p>
+                    <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-primary/10 text-[10px] text-primary font-bold uppercase">
+                      {order.priority}
+                    </span>
                   </div>
-                  <div className="flex items-start gap-4 p-4 bg-muted/30 rounded-xl">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <ClockIcon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Items</p>
-                      <p className="font-semibold text-foreground">{order.total_items || 0} items</p>
-                    </div>
+                </div>
+
+                {/* Date */}
+                <div className="bg-muted/30 p-4 rounded-2xl flex items-start gap-4">
+                  <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                    <CalendarIcon className="h-5 w-5" />
                   </div>
-                  <div className="flex items-start gap-4 p-4 bg-primary/10 rounded-xl">
-                    <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                      <span className="text-primary font-bold text-lg">₦</span>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Total Amount</p>
-                      <p className="font-bold text-2xl text-primary">₦{order.total_amount.toLocaleString()}</p>
-                    </div>
+                  <div>
+                    <p className="text-muted-foreground text-[10px] font-medium uppercase tracking-wider mb-1">
+                      Order Date
+                    </p>
+                    <p className="font-bold text-foreground">{formatDate(order.created_at)}</p>
+                  </div>
+                </div>
+
+                {/* Items */}
+                <div className="bg-muted/30 p-4 rounded-2xl flex items-start gap-4">
+                  <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                    <ClockIcon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground text-[10px] font-medium uppercase tracking-wider mb-1">
+                      Items
+                    </p>
+                    <p className="font-bold text-foreground">{order.total_items || 0} items</p>
+                  </div>
+                </div>
+
+                {/* Total */}
+                <div className="bg-primary/10 p-4 rounded-2xl flex items-start gap-4">
+                  <div className="h-11 w-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center flex-shrink-0">
+                    <span className="font-bold text-lg">₦</span>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground text-[10px] font-medium uppercase tracking-wider mb-1">
+                      Total Amount
+                    </p>
+                    <p className="font-bold text-xl text-primary">
+                      ₦{order.total_amount.toLocaleString()}
+                    </p>
                   </div>
                 </div>
               </CardContent>
