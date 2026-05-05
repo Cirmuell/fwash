@@ -113,6 +113,31 @@ export default function PendingOrders() {
     },
   });
 
+  // Pre-filter list when arriving from a notification deep link
+  const visibleOrders = pendingIdParam
+    ? pendingOrders.filter((o) => o.id === pendingIdParam)
+    : pendingOrders;
+
+  // Auto-open the matching order's details once the data has loaded
+  useEffect(() => {
+    if (!pendingIdParam || isLoading) return;
+    const match = pendingOrders.find((o) => o.id === pendingIdParam);
+    if (match) {
+      setSelectedOrder(match);
+      setIsViewOpen(true);
+    } else {
+      toast.error("That pending order could not be found.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingIdParam, isLoading, pendingOrders.length]);
+
+  const clearDeepLink = () => {
+    if (pendingIdParam) {
+      searchParams.delete("pending");
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
+
   const pendingCount = pendingOrders.filter((o) => o.status === "pending").length;
 
   const statusBadge = (status: string) => {
