@@ -209,19 +209,21 @@ export default function PendingOrders() {
             </div>
           ))}
         </div>
-      ) : pendingOrders.length === 0 ? (
+      ) : visibleOrders.length === 0 ? (
         <div className="bg-card rounded-xl border border-border/50 p-12 text-center">
           <ClipboardCheck className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
           <h3 className="text-lg font-medium text-foreground">No pending orders</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {statusFilter === "pending"
+            {pendingIdParam
+              ? "That order is no longer available."
+              : statusFilter === "pending"
               ? "All orders have been reviewed!"
               : "No orders submitted yet."}
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {pendingOrders.map((order) => (
+          {visibleOrders.map((order) => (
             <div
               key={order.id}
               className="bg-card rounded-xl border border-border/50 p-4 sm:p-5 hover:shadow-soft transition-all duration-200"
