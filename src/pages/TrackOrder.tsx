@@ -161,7 +161,7 @@ export default function TrackOrder() {
         created_at: row.created_at,
         priority: row.priority,
         service: row.service_name ? { name: row.service_name } : null,
-        customer: row.customer_name ? { name: row.customer_name, phone: row.customer_phone } : null,
+        customer: row.customer_name ? { name: row.customer_name } : null,
       });
       setError("");
     } else {
