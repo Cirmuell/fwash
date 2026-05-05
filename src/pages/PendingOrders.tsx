@@ -170,18 +170,29 @@ export default function PendingOrders() {
         title="Pending Orders"
         description={`${pendingCount} order${pendingCount !== 1 ? "s" : ""} awaiting approval`}
         actions={
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
+            {pendingIdParam && (
+              <Button variant="ghost" size="sm" onClick={clearDeepLink}>
+                Clear filter
+              </Button>
+            )}
             <Button
               variant={statusFilter === "pending" ? "default" : "outline"}
               size="sm"
-              onClick={() => setStatusFilter("pending")}
+              onClick={() => {
+                clearDeepLink();
+                setStatusFilter("pending");
+              }}
             >
               Pending Only
             </Button>
             <Button
               variant={statusFilter === "all" ? "default" : "outline"}
               size="sm"
-              onClick={() => setStatusFilter("all")}
+              onClick={() => {
+                clearDeepLink();
+                setStatusFilter("all");
+              }}
             >
               All
             </Button>
