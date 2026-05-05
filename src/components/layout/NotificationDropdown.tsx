@@ -30,6 +30,17 @@ const typeConfig = {
 export function NotificationDropdown() {
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleNotificationClick = (notification: typeof notifications[number]) => {
+    if (notification.status === 'sent') {
+      markAsRead(notification.id);
+    }
+    if (notification.type === 'order') {
+      setIsOpen(false);
+      navigate('/pending-orders');
+    }
+  };
 
   const formatTime = (dateStr: string) => {
     const date = new Date(dateStr);
