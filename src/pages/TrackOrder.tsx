@@ -108,7 +108,7 @@ interface OrderData {
   created_at: string;
   priority: string;
   service: { name: string } | null;
-  customer: { name: string; phone: string } | null;
+  customer: { name: string } | null;
 }
 
 const statusSteps: { status: OrderStatus; label: string; icon: React.FC<{ className?: string }> }[] = [
