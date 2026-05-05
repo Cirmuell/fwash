@@ -33,12 +33,17 @@ export function NotificationDropdown() {
   const navigate = useNavigate();
 
   const handleNotificationClick = (notification: typeof notifications[number]) => {
+    // Mark as read immediately so the badge updates in real time
     if (notification.status === 'sent') {
       markAsRead(notification.id);
     }
     if (notification.type === 'order') {
       setIsOpen(false);
-      navigate('/pending-orders');
+      // Deep-link to the specific pending order if we have its id
+      const target = notification.order_id
+        ? `/pending-orders?pending=${notification.order_id}`
+        : '/pending-orders';
+      navigate(target);
     }
   };
 
