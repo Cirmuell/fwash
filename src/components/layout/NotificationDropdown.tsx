@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +30,17 @@ const typeConfig = {
 export function NotificationDropdown() {
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleNotificationClick = (notification: typeof notifications[number]) => {
+    if (notification.status === 'sent') {
+      markAsRead(notification.id);
+    }
+    if (notification.type === 'order') {
+      setIsOpen(false);
+      navigate('/pending-orders');
+    }
+  };
 
   const formatTime = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -116,7 +128,7 @@ export function NotificationDropdown() {
                       "w-full flex items-start gap-3 p-4 text-left transition-colors hover:bg-muted/50",
                       isUnread && "bg-primary/5"
                     )}
-                    onClick={() => isUnread && markAsRead(notification.id)}
+                    onClick={() => handleNotificationClick(notification)}
                   >
                     <div className={cn("p-2 rounded-lg shrink-0", config.bg)}>
                       <Icon className={cn("h-4 w-4", config.color)} />
