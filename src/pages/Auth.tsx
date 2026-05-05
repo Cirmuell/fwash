@@ -71,14 +71,36 @@ export default function Auth() {
         variant: 'destructive',
       });
       setIsSubmitting(false);
-    } else {
-      toast({
-        title: 'Welcome back!',
-        description: 'You have successfully signed in.',
-      });
-      // Navigate immediately - don't wait for auth state
-      navigate('/dashboard', { replace: true });
+      return;
     }
+
+    // Check role before allowing access
+    const { data: { user: signedInUser } } = await supabase.auth.getUser();
+    if (signedInUser) {
+      const { data: roleRow } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', signedInUser.id)
+        .single();
+
+      const role = roleRow?.role;
+      if (role !== 'staff' && role !== 'admin') {
+        await signOut();
+        toast({
+          title: 'Account pending approval',
+          description: 'Your account is awaiting admin approval before you can access the dashboard.',
+          variant: 'destructive',
+        });
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    toast({
+      title: 'Welcome back!',
+      description: 'You have successfully signed in.',
+    });
+    navigate('/dashboard', { replace: true });
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
