@@ -118,9 +118,11 @@ export default function Auth() {
         variant: 'destructive',
       });
     } else {
+      // Sign out immediately - new accounts must be approved by admin
+      await signOut();
       toast({
-        title: 'Account created!',
-        description: 'Welcome to LaundryPro.',
+        title: 'Account created — awaiting approval',
+        description: 'Your account has been created. An admin must approve your access before you can sign in.',
       });
     }
     setIsSubmitting(false);
