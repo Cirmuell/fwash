@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, WashingMachine, Mail, Lock, User } from 'lucide-react';
 import { z } from 'zod';
+import { supabase } from '@/integrations/supabase/client';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -20,15 +21,15 @@ export default function Auth() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; fullName?: string }>({});
   
-  const { signIn, signUp, user, isLoading } = useAuth();
+  const { signIn, signUp, signOut, user, isLoading, isStaff, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user && !isLoading) {
+    if (user && !isLoading && (isStaff || isAdmin)) {
       navigate('/dashboard', { replace: true });
     }
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, isStaff, isAdmin, navigate]);
 
   const validateForm = (isSignUp: boolean) => {
     const newErrors: { email?: string; password?: string; fullName?: string } = {};
@@ -71,14 +72,36 @@ export default function Auth() {
         variant: 'destructive',
       });
       setIsSubmitting(false);
-    } else {
-      toast({
-        title: 'Welcome back!',
-        description: 'You have successfully signed in.',
-      });
-      // Navigate immediately - don't wait for auth state
-      navigate('/dashboard', { replace: true });
+      return;
     }
+
+    // Check role before allowing access
+    const { data: { user: signedInUser } } = await supabase.auth.getUser();
+    if (signedInUser) {
+      const { data: roleRow } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', signedInUser.id)
+        .single();
+
+      const role = roleRow?.role;
+      if (role !== 'staff' && role !== 'admin') {
+        await signOut();
+        toast({
+          title: 'Account pending approval',
+          description: 'Your account is awaiting admin approval before you can access the dashboard.',
+          variant: 'destructive',
+        });
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    toast({
+      title: 'Welcome back!',
+      description: 'You have successfully signed in.',
+    });
+    navigate('/dashboard', { replace: true });
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -95,9 +118,11 @@ export default function Auth() {
         variant: 'destructive',
       });
     } else {
+      // Sign out immediately - new accounts must be approved by admin
+      await signOut();
       toast({
-        title: 'Account created!',
-        description: 'Welcome to LaundryPro.',
+        title: 'Account created — awaiting approval',
+        description: 'Your account has been created. An admin must approve your access before you can sign in.',
       });
     }
     setIsSubmitting(false);
