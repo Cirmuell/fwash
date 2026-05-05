@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -44,11 +45,15 @@ interface PendingOrder {
 
 export default function PendingOrders() {
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pendingIdParam = searchParams.get("pending");
   const [selectedOrder, setSelectedOrder] = useState<PendingOrder | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"pending" | "all">("pending");
+  const [statusFilter, setStatusFilter] = useState<"pending" | "all">(
+    pendingIdParam ? "all" : "pending"
+  );
 
   const { data: pendingOrders = [], isLoading } = useQuery({
     queryKey: ["pending-orders", statusFilter],
@@ -108,6 +113,31 @@ export default function PendingOrders() {
     },
   });
 
+  // Pre-filter list when arriving from a notification deep link
+  const visibleOrders = pendingIdParam
+    ? pendingOrders.filter((o) => o.id === pendingIdParam)
+    : pendingOrders;
+
+  // Auto-open the matching order's details once the data has loaded
+  useEffect(() => {
+    if (!pendingIdParam || isLoading) return;
+    const match = pendingOrders.find((o) => o.id === pendingIdParam);
+    if (match) {
+      setSelectedOrder(match);
+      setIsViewOpen(true);
+    } else {
+      toast.error("That pending order could not be found.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingIdParam, isLoading, pendingOrders.length]);
+
+  const clearDeepLink = () => {
+    if (pendingIdParam) {
+      searchParams.delete("pending");
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
+
   const pendingCount = pendingOrders.filter((o) => o.status === "pending").length;
 
   const statusBadge = (status: string) => {
@@ -140,18 +170,29 @@ export default function PendingOrders() {
         title="Pending Orders"
         description={`${pendingCount} order${pendingCount !== 1 ? "s" : ""} awaiting approval`}
         actions={
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
+            {pendingIdParam && (
+              <Button variant="ghost" size="sm" onClick={clearDeepLink}>
+                Clear filter
+              </Button>
+            )}
             <Button
               variant={statusFilter === "pending" ? "default" : "outline"}
               size="sm"
-              onClick={() => setStatusFilter("pending")}
+              onClick={() => {
+                clearDeepLink();
+                setStatusFilter("pending");
+              }}
             >
               Pending Only
             </Button>
             <Button
               variant={statusFilter === "all" ? "default" : "outline"}
               size="sm"
-              onClick={() => setStatusFilter("all")}
+              onClick={() => {
+                clearDeepLink();
+                setStatusFilter("all");
+              }}
             >
               All
             </Button>
@@ -168,19 +209,21 @@ export default function PendingOrders() {
             </div>
           ))}
         </div>
-      ) : pendingOrders.length === 0 ? (
+      ) : visibleOrders.length === 0 ? (
         <div className="bg-card rounded-xl border border-border/50 p-12 text-center">
           <ClipboardCheck className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
           <h3 className="text-lg font-medium text-foreground">No pending orders</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {statusFilter === "pending"
+            {pendingIdParam
+              ? "That order is no longer available."
+              : statusFilter === "pending"
               ? "All orders have been reviewed!"
               : "No orders submitted yet."}
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {pendingOrders.map((order) => (
+          {visibleOrders.map((order) => (
             <div
               key={order.id}
               className="bg-card rounded-xl border border-border/50 p-4 sm:p-5 hover:shadow-soft transition-all duration-200"
