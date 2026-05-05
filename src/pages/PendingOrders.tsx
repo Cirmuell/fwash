@@ -45,11 +45,15 @@ interface PendingOrder {
 
 export default function PendingOrders() {
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pendingIdParam = searchParams.get("pending");
   const [selectedOrder, setSelectedOrder] = useState<PendingOrder | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"pending" | "all">("pending");
+  const [statusFilter, setStatusFilter] = useState<"pending" | "all">(
+    pendingIdParam ? "all" : "pending"
+  );
 
   const { data: pendingOrders = [], isLoading } = useQuery({
     queryKey: ["pending-orders", statusFilter],
