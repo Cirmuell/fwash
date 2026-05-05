@@ -376,7 +376,6 @@ export type Database = {
         Returns: {
           created_at: string
           customer_name: string
-          customer_phone: string
           delivery_date: string
           id: string
           order_number: string

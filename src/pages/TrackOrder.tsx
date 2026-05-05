@@ -108,7 +108,7 @@ interface OrderData {
   created_at: string;
   priority: string;
   service: { name: string } | null;
-  customer: { name: string; phone: string } | null;
+  customer: { name: string } | null;
 }
 
 const statusSteps: { status: OrderStatus; label: string; icon: React.FC<{ className?: string }> }[] = [
@@ -161,7 +161,7 @@ export default function TrackOrder() {
         created_at: row.created_at,
         priority: row.priority,
         service: row.service_name ? { name: row.service_name } : null,
-        customer: row.customer_name ? { name: row.customer_name, phone: row.customer_phone } : null,
+        customer: row.customer_name ? { name: row.customer_name } : null,
       });
       setError("");
     } else {
