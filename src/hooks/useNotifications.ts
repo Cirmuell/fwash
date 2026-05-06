@@ -113,6 +113,32 @@ export function useNotifications() {
           });
         }
       )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'notifications' },
+        (payload) => {
+          const updated = payload.new as Notification;
+          setNotifications((prev) => {
+            const next = prev.map((n) =>
+              n.id === updated.id ? { ...n, ...updated } : n
+            );
+            setUnreadCount(next.filter((n) => n.status === 'sent').length);
+            return next;
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'notifications' },
+        (payload) => {
+          const deletedId = (payload.old as { id: string }).id;
+          setNotifications((prev) => {
+            const next = prev.filter((n) => n.id !== deletedId);
+            setUnreadCount(next.filter((n) => n.status === 'sent').length);
+            return next;
+          });
+        }
+      )
       .subscribe();
 
     return () => {
