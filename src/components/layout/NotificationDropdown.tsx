@@ -8,15 +8,17 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { 
-  Bell, 
-  Package, 
-  UserPlus, 
-  CheckCircle2, 
-  Loader2,
+import {
+  Bell,
+  BellOff,
+  Package,
+  UserPlus,
+  CheckCircle2,
   MessageSquare,
-  Check
+  Check,
+  Loader2,
 } from 'lucide-react';
 
 const typeConfig = {
@@ -28,18 +30,25 @@ const typeConfig = {
 };
 
 export function NotificationDropdown() {
-  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
+  const {
+    notifications,
+    unreadCount,
+    isLoading,
+    isRealtimeReady,
+    filter,
+    setFilter,
+    markAsRead,
+    markAllAsRead,
+  } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleNotificationClick = (notification: typeof notifications[number]) => {
-    // Mark as read immediately so the badge updates in real time
     if (notification.status === 'sent') {
       markAsRead(notification.id);
     }
     if (notification.type === 'order') {
       setIsOpen(false);
-      // Deep-link to the specific pending order if we have its id
       const target = notification.order_id
         ? `/pending-orders?pending=${notification.order_id}`
         : '/pending-orders';
@@ -76,22 +85,30 @@ export function NotificationDropdown() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent 
-        className="w-80 sm:w-96 p-0" 
+      <PopoverContent
+        className="w-80 sm:w-96 p-0"
         align="end"
         sideOffset={8}
       >
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <div>
-            <h4 className="font-semibold text-foreground">Notifications</h4>
+          <div className="min-w-0">
+            <h4 className="font-semibold text-foreground flex items-center gap-2">
+              Notifications
+              {!isRealtimeReady && (
+                <Loader2
+                  className="h-3 w-3 animate-spin text-muted-foreground"
+                  aria-label="Connecting to live updates"
+                />
+              )}
+            </h4>
             <p className="text-xs text-muted-foreground">
               {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
             </p>
           </div>
           {unreadCount > 0 && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
+            <Button
+              variant="ghost"
+              size="sm"
               className="text-xs h-8"
               onClick={markAllAsRead}
             >
@@ -100,19 +117,74 @@ export function NotificationDropdown() {
             </Button>
           )}
         </div>
-        
+
+        <div className="flex items-center gap-1 p-2 border-b border-border">
+          <Button
+            variant={filter === 'all' ? 'secondary' : 'ghost'}
+            size="sm"
+            className="text-xs h-7"
+            onClick={() => setFilter('all')}
+          >
+            All
+          </Button>
+          <Button
+            variant={filter === 'unread' ? 'secondary' : 'ghost'}
+            size="sm"
+            className="text-xs h-7"
+            onClick={() => setFilter('unread')}
+          >
+            Unread
+            {unreadCount > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-medium">
+                {unreadCount}
+              </span>
+            )}
+          </Button>
+        </div>
+
         <ScrollArea className="h-[320px]">
           {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="divide-y divide-border" aria-busy="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex items-start gap-3 p-4">
+                  <Skeleton className="h-8 w-8 rounded-lg shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-3 w-4/5" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4">
-              <Bell className="h-10 w-10 text-muted-foreground/50 mb-3" />
-              <p className="text-sm text-muted-foreground text-center">No notifications yet</p>
-              <p className="text-xs text-muted-foreground/70 text-center mt-1">
-                We'll notify you when something happens
-              </p>
+              {filter === 'unread' ? (
+                <>
+                  <BellOff className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                  <p className="text-sm text-muted-foreground text-center">
+                    No unread notifications
+                  </p>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="mt-2 h-auto p-0 text-xs"
+                    onClick={() => setFilter('all')}
+                  >
+                    Show all
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Bell className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                  <p className="text-sm text-muted-foreground text-center">
+                    No notifications yet
+                  </p>
+                  <p className="text-xs text-muted-foreground/70 text-center mt-1">
+                    {isRealtimeReady
+                      ? "We'll notify you when something happens"
+                      : 'Connecting to live updates…'}
+                  </p>
+                </>
+              )}
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -125,19 +197,21 @@ export function NotificationDropdown() {
                   <button
                     key={notification.id}
                     className={cn(
-                      "w-full flex items-start gap-3 p-4 text-left transition-colors hover:bg-muted/50",
-                      isUnread && "bg-primary/5"
+                      'w-full flex items-start gap-3 p-4 text-left transition-colors hover:bg-muted/50',
+                      isUnread && 'bg-primary/5'
                     )}
                     onClick={() => handleNotificationClick(notification)}
                   >
-                    <div className={cn("p-2 rounded-lg shrink-0", config.bg)}>
-                      <Icon className={cn("h-4 w-4", config.color)} />
+                    <div className={cn('p-2 rounded-lg shrink-0', config.bg)}>
+                      <Icon className={cn('h-4 w-4', config.color)} />
                     </div>
                     <div className="flex-1 min-w-0 space-y-1">
-                      <p className={cn(
-                        "text-sm leading-tight",
-                        isUnread ? "text-foreground font-medium" : "text-muted-foreground"
-                      )}>
+                      <p
+                        className={cn(
+                          'text-sm leading-tight',
+                          isUnread ? 'text-foreground font-medium' : 'text-muted-foreground'
+                        )}
+                      >
                         {notification.message}
                       </p>
                       <p className="text-xs text-muted-foreground">
